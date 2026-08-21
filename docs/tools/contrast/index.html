@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配色工作台 · Az-design</title>
+  <meta name="description" content="给一个主色，出一整套色阶，浅色和深色两套一起校对比度（WCAG 2.1 与 APCA 双口径，含中文正文判定），直接导出成对的 CSS 变量。">
+  <link rel="canonical" href="https://design.azi36.com/tools/contrast/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="配色工作台 · Az-design">
+  <meta property="og:description" content="别人只做一步，这里从挑色走到出码。">
+  <meta property="og:url" content="https://design.azi36.com/tools/contrast/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../assets/brand.css?v=1">
+  <script src="../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <style>
+    /* 这一页专有的零件。颜色圆角阴影缓动一律用主站变量，不自己发明。 */
+
+    main > section { margin: 0 0 64px; }
+    .wb-head { margin-bottom: 34px; }
+    .wb-head h1 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 10px; letter-spacing: -.02em; }
+    .wb-sub { color: var(--text-2); max-width: 62ch; margin: 0; line-height: 1.75; }
+
+    .wb-panel {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); box-shadow: var(--shadow-card); padding: 22px;
+    }
+    .wb-h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .wb-h2 small, .wb-h3 small { font-weight: 400; font-size: 13px; color: var(--text-3); }
+    .wb-h3 { font-size: 14px; margin: 26px 0 4px; color: var(--text-2); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .wb-note { color: var(--text-2); font-size: 14px; line-height: 1.7; margin: 6px 0 18px; max-width: 74ch; }
+
+    /* —— 取色区 —— */
+    .wb-source { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: stretch; }
+    @media (max-width: 700px) { .wb-source { grid-template-columns: 1fr; } }
+
+    .wb-swatch-big {
+      border-radius: var(--radius); min-height: 150px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+      transition: background .18s var(--ease);
+    }
+    .wb-bigval {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px; font-weight: 600; letter-spacing: .01em;
+      border: 0; background: none; color: inherit; padding: 0;
+      cursor: pointer; text-align: left; word-break: break-all; line-height: 1.35;
+    }
+    .wb-bigval:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .wb-swatch-big span { font-size: 11.5px; opacity: .75; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .wb-hint { font-style: normal; color: var(--text-3); font-size: 12px; }
+    .wb-fmts { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wb-fmt {
+      padding: 5px 11px; border-radius: var(--radius); font-size: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+      cursor: pointer; letter-spacing: .03em;
+      transition: border-color .18s var(--ease), color .18s var(--ease);
+    }
+    .wb-fmt:hover { border-color: var(--brand); }
+    .wb-fmt[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .wb-fmt-note { font-size: 12px; line-height: 1.7; color: var(--text-3); margin: 8px 0 0; min-height: 1.7em; }
+
+    .wb-field { display: block; margin-bottom: 16px; }
+    .wb-field > span { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 7px; }
+    .wb-hexrow { display: flex; gap: 8px; align-items: center; }
+    .wb-hexrow input[type="color"] {
+      width: 40px; height: 38px; padding: 0; border: 1px solid var(--border);
+      border-radius: var(--radius); background: none; cursor: pointer;
+    }
+    .wb-hexrow input[type="text"] {
+      flex: 1; min-width: 0; height: 38px; padding: 0 12px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg-soft); color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px;
+    }
+    .wb-hexrow input[type="text"]:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+
+    .wb-btn {
+      height: 38px; padding: 0 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13.5px; cursor: pointer; white-space: nowrap;
+      transition: border-color .18s var(--ease), background .18s var(--ease);
+    }
+    .wb-btn:hover { border-color: var(--brand); }
+
+    .wb-sliders { display: grid; gap: 11px; }
+    .wb-sliders label { display: block; }
+    .wb-sliders span { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
+    .wb-sliders b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; color: var(--text-3); }
+    .wb-sliders input[type="range"] { width: 100%; accent-color: var(--brand); }
+
+    .wb-presets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 16px 0 0; font-size: 12.5px; color: var(--text-3); }
+    .wb-preset {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px 5px 7px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+      font-size: 12.5px; cursor: pointer;
+    }
+    .wb-preset::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--pc, #ccc); }
+    .wb-preset:hover { border-color: var(--brand); color: var(--text); }
+
+    /* —— 色阶 —— */
+    .wb-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-top: 10px; }
+    @media (max-width: 860px) { .wb-scale { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 460px) { .wb-scale { grid-template-columns: repeat(3, 1fr); } }
+    .sw {
+      border: 0; border-radius: var(--radius); padding: 11px 8px 9px; min-height: 76px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left; font: inherit;
+      transition: transform .16s var(--ease);
+    }
+    .sw:hover { transform: translateY(-2px); }
+    .sw-step { font-size: 11px; opacity: .82; display: flex; align-items: center; gap: 4px; }
+    .sw-hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: -.01em; }
+    .sw-anchor { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    /* —— 双查表 —— */
+    .wb-sum { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 16px; }
+    .wb-table-wrap { overflow-x: auto; }
+    .wb-table { width: 100%; border-collapse: collapse; min-width: 660px; }
+    .wb-table thead th {
+      text-align: left; font-size: 12.5px; color: var(--text-3); font-weight: 500;
+      padding: 0 12px 9px; border-bottom: 1px solid var(--border);
+    }
+    .wb-table tbody th.r-name {
+      text-align: left; font-size: 13.5px; font-weight: 500; color: var(--text);
+      padding: 14px 12px; white-space: nowrap; vertical-align: top; width: 108px;
+    }
+    .wb-table td.r-cell { padding: 12px; vertical-align: top; border-top: 1px solid var(--border-light); }
+    .wb-table tbody th.r-name { border-top: 1px solid var(--border-light); }
+    .r-pick { display: flex; align-items: center; gap: 8px; }
+    .r-dot { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); flex: none; }
+    .r-sel {
+      height: 30px; max-width: 150px; padding: 0 6px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); font-size: 12.5px;
+    }
+    .r-hex { font-size: 11.5px; color: var(--text-3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .r-verdict { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .r-on { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
+
+    .bd {
+      display: inline-block; padding: 2.5px 8px; border-radius: 999px;
+      font-size: 11.5px; line-height: 1.5; white-space: nowrap;
+      border: 1px solid transparent; cursor: help;
+    }
+    .bd-pass { background: #e9f7ef; color: #12633c; border-color: #bfe6d0; }
+    .bd-warn { background: #fff5e2; color: #8a5a06; border-color: #f3dcae; }
+    .bd-fail { background: #fdeceb; color: #a1231c; border-color: #f4cac6; }
+    .bd-info { background: var(--bg-soft); color: var(--text-3); border-color: var(--border); }
+
+    /* 深色下这三个徽标得重配：浅色底那套压到暗底上，字会糊成一团。
+       ⚠ 下面两处必须逐行一致，一条走属性（手动开关），一条走媒体查询（跟随系统）。 */
+    :root[data-theme="dark"] .bd-pass { background: #10301f; color: #6ee7a8; border-color: #1d4d33; }
+    :root[data-theme="dark"] .bd-warn { background: #3a2c0c; color: #f3c96b; border-color: #5a4514; }
+    :root[data-theme="dark"] .bd-fail { background: #3a1614; color: #ff9c93; border-color: #5c2420; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .bd-pass { background: #10301f; color: #6ee7a8; border-color: #1d4d33; }
+      :root:not([data-theme="light"]) .bd-warn { background: #3a2c0c; color: #f3c96b; border-color: #5a4514; }
+      :root:not([data-theme="light"]) .bd-fail { background: #3a1614; color: #ff9c93; border-color: #5c2420; }
+    }
+
+    /* —— 预览 —— */
+    .wb-previews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 760px) { .wb-previews { grid-template-columns: 1fr; } }
+    .pv {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px; min-height: 250px;
+    }
+    .pv-tag { font-size: 11.5px; letter-spacing: .06em; margin-bottom: 12px; }
+    .pv-card { border: 1px solid; border-radius: var(--radius); padding: 16px; }
+    .pv-h { font-size: 17px; margin: 0 0 9px; }
+    .pv-p { font-size: 14px; line-height: 1.75; margin: 0 0 9px; }
+    .pv-latin { font-size: 13px; }
+    .pv-small { font-size: 12px; line-height: 1.6; margin: 0 0 14px; }
+    .pv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pv-btn { padding: 7px 15px; border-radius: var(--radius); font-size: 13.5px; }
+    .pv-ghost { padding: 6px 14px; border-radius: var(--radius); font-size: 13.5px; border: 1px solid; }
+    .pv-link { font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* —— 导出 —— */
+    .wb-code {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; overflow-x: auto; margin: 14px 0 12px;
+    }
+    .wb-code code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.75; color: var(--text-2); white-space: pre;
+    }
+    .wb-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    .wb-foot-note { color: var(--text-3); font-size: 12.5px; line-height: 1.8; margin: 14px 0 0; max-width: 76ch; }
+    .wb-foot-note a { color: var(--text-2); }
+
+    /* —— 状态色 / 语义色 —— */
+    .sg { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .sg { grid-template-columns: 1fr; } }
+    .sg-mode { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+    .sg-mode > h4 { font-size: 12.5px; letter-spacing: .06em; color: var(--text-3); font-weight: 500; margin: 0 0 13px; }
+    .sg-row { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 7px 0; }
+    .sg-row + .sg-row { border-top: 1px solid var(--border-light); }
+    .sg-name { font-size: 12.5px; color: var(--text-2); }
+    .sg-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .sg-chip {
+      min-width: 66px; padding: 6px 9px; border-radius: var(--radius);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; border: 1px solid var(--border); cursor: pointer; text-align: left;
+    }
+    .sg-note { font-size: 11.5px; color: var(--text-3); }
+
+    .sem { display: grid; gap: 14px; }
+    .sem-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+    .sem-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sem-head h4 { font-size: 15px; margin: 0; }
+    .sem-hue { font-size: 11.5px; color: var(--text-3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sem-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .sem-body { grid-template-columns: 1fr; } }
+    .sem-demo { border-radius: var(--radius); padding: 12px 13px; border: 1px solid; font-size: 12.5px; line-height: 1.7; }
+    .sem-demo b { display: block; font-weight: 600; margin-bottom: 3px; }
+    .sem-btn { display: inline-block; margin-top: 9px; padding: 5px 12px; border-radius: var(--radius); font-size: 12px; }
+    .sem-nums { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+
+    /* —— 撞衫 —— */
+    .cw-verdict { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cw-big { font-size: 15px; font-weight: 500; }
+    .cw-refs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cw-ref {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border); font-size: 11.5px; color: var(--text-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .cw-ref i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .cw-sug { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .cw-sug { grid-template-columns: repeat(2, 1fr); } }
+    .cw-card {
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+      background: var(--bg); cursor: pointer; text-align: left; padding: 0; font: inherit;
+      transition: transform .16s var(--ease), border-color .16s var(--ease);
+    }
+    .cw-card:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .cw-card .top { height: 52px; display: grid; place-items: center; font-size: 12px; }
+    .cw-card .bot { padding: 9px 10px; }
+    .cw-card .hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text); }
+    .cw-card .meta { font-size: 11px; color: var(--text-3); margin-top: 3px; line-height: 1.5; }
+    .cw-card .nm { font-size: 12.5px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    /* 离你近到会被认成同一个色的默认色，标出来 */
+    .cw-ref.hot { border-color: var(--brand); color: var(--text); }
+    .cw-sug + .wb-h3 { margin-top: 26px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../">首页</a>
+        <a href="../../tools/contrast/" class="active">配色</a>
+        <a href="../../tools/brands/">色板</a>
+        <a href="../../tools/cjk-type/">排版</a>
+        <a href="../../posts/">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="wb-head">
+      <h1>配色工作台</h1>
+      <p class="wb-sub">给一个主色，出一整套色阶。浅色深色两套<strong>同时</strong>校对比度，WCAG 2.1 和 APCA 两个数一起给，中文正文单独判一档。最后吐出成对的 CSS 变量，粘进项目就能用。</p>
+    </section>
+
+    <section class="wb-panel wb-source">
+      <div class="wb-swatch-big" id="bigSwatch">
+        <button class="wb-bigval" id="bigVal" type="button" title="点一下复制">#016c73</button>
+        <span id="bigAlt"></span>
+      </div>
+      <div class="wb-source-ctl">
+        <label class="wb-field">
+          <span>主色 <em class="wb-hint">hex 之外，rgb() / hsl() / oklch() 也能直接粘进来</em></span>
+          <div class="wb-hexrow">
+            <input type="color" id="picker" aria-label="取色器">
+            <input type="text" id="hex" spellcheck="false" autocomplete="off" aria-label="色值">
+            <button class="wb-btn" id="rand" type="button">随机</button>
+          </div>
+        </label>
+
+        <div class="wb-field">
+          <span>色值格式</span>
+          <div class="wb-fmts" id="fmts" role="group" aria-label="色值格式">
+            <button class="wb-fmt" type="button" data-fmt="hex">HEX</button>
+            <button class="wb-fmt" type="button" data-fmt="rgb">RGB</button>
+            <button class="wb-fmt" type="button" data-fmt="hsl">HSL</button>
+            <button class="wb-fmt" type="button" data-fmt="oklch">OKLCH</button>
+            <button class="wb-fmt" type="button" data-fmt="cmyk">CMYK</button>
+          </div>
+          <p class="wb-fmt-note" id="fmtNote"></p>
+        </div>
+        <div class="wb-sliders">
+          <label><span>色相 <b id="hLabel"></b></span><input type="range" id="sH" min="0" max="360" step="0.5" aria-label="色相"></label>
+          <label><span>色度 <b id="cLabel"></b></span><input type="range" id="sC" min="0" max="0.37" step="0.001" aria-label="色度"></label>
+          <label><span>明度 <b id="lLabel"></b></span><input type="range" id="sL" min="0" max="1" step="0.001" aria-label="明度"></label>
+        </div>
+        <p class="wb-presets">
+          试试：
+          <button class="wb-preset" type="button" data-hex="#016c73">主站青</button>
+          <button class="wb-preset" type="button" data-hex="#c81e3a">胭脂</button>
+          <button class="wb-preset" type="button" data-hex="#12b886">松绿</button>
+          <button class="wb-preset" type="button" data-hex="#f59f00">秋香</button>
+          <button class="wb-preset" type="button" data-hex="#7048e8">紫棠</button>
+          <button class="wb-preset" type="button" data-hex="#495057">墨灰</button>
+        </p>
+      </div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">色阶 <small>滑杆调的是 OKLCH。固定明度换色相，看上去才是同一档深浅</small></h2>
+      <p class="wb-note">带小圆点的那一级就是你给的色本身：色阶会整体挪一点去迁就它，免得导出的变量换了个颜色你不敢用。点色块复制。</p>
+      <div class="wb-scale" id="scaleBrand"></div>
+      <h3 class="wb-h3">配套中性阶 <small>同色相，色度压到 6%</small></h3>
+      <p class="wb-note">文字和边框别用纯灰。留一点主色的色相，跟品牌色摆在一起才像一套；纯 #888 配任何有色相的主色都会显脏。</p>
+      <div class="wb-scale" id="scaleNeutral"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">浅色深色一起校</h2>
+      <p class="wb-note">
+        九个语义角色、两套主题，十八个组合一屏之内判完。改任何一格，两边同时重算。
+      </p>
+      <div class="wb-sum" id="summary"></div>
+      <div class="wb-table-wrap">
+        <table class="wb-table">
+          <thead>
+            <tr><th>角色</th><th>浅色</th><th>深色</th></tr>
+          </thead>
+          <tbody id="pairsBody"></tbody>
+        </table>
+      </div>
+      <p class="wb-foot-note">
+        WCAG 2.1 是现行规范，验收和法规认它。APCA 是 WCAG 3 的草案算法，把深底浅字和浅底深字分开算。
+        同样一个 4.5:1，浅底黑字清清楚楚，深底浅字其实糊得多，老公式看不出这件事。
+        两把尺子打架的地方会标出来，那种组合最该亲眼看一下。
+      </p>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">真实界面里长这样 <small>数字过了不代表好看，得看一眼</small></h2>
+      <div class="wb-previews">
+        <div class="pv" id="pvLight"></div>
+        <div class="pv" id="pvDark"></div>
+      </div>
+      <p class="wb-foot-note">
+        正文特意中英各摆一行。汉字笔画密、竖笔细，抗锯齿一糊就连成一团，
+        同样的对比度读起来比拉丁字母吃力。所以中文单独判一档：拉丁 Lc 75 能过的，中文要到 90。
+      </p>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">状态色 <small>悬停 / 按下 / 禁用 / 焦点环</small></h2>
+      <p class="wb-note">
+        悬停和按下在同一条色阶上挪档，浅色往深里走，深色往浅里走，两边都朝对比更强的方向。
+        禁用不是调淡，是<strong>先砍掉色度再拉向背景</strong>。调淡只会变成另一个浅色按钮，
+        砍掉色度才读得出这东西现在不能点。
+      </p>
+      <div id="states"></div>
+      <p class="wb-foot-note">
+        焦点环那一格给的是它跟<strong>页面底</strong>的比值，不是跟按钮底。
+        WCAG 2.2 的焦点外观要求环跟相邻颜色有 3:1，而环画在按钮外面、中间留一圈页面底色的缝，
+        相邻的就是页面底。<strong>导出的 CSS 里那句 <code>outline-offset</code> 不能删</strong>，缝没了就不合规。
+      </p>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">语义色 <small>成功 / 警告 / 危险 / 信息</small></h2>
+      <p class="wb-note">
+        这四个色的<strong>色相不能动</strong>。红就得是红，绿就得是绿，用户是靠色相认语义的，
+        跟着主色转一圈就废了。跟主色和谐靠的是把<strong>明度和色度向主色看齐</strong>：
+        同样的深浅、同样的鲜艳程度，摆在一起就是一套。
+      </p>
+      <div id="semantic"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">别撞衫 <small>问题不是蓝紫，是跟三十万个页面用同一个色号</small></h2>
+      <p class="wb-note">
+        Tailwind 和 shadcn/ui 的默认主色在 OKLCH 里挤在一条很窄的色相带里，AI 生成的界面绝大多数就是这个色。
+        但<strong>蓝紫本身没有错</strong>，Stripe、Linear、Discord 都在这一带，用得很漂亮。
+        这里判的是<strong>你离那几个默认色号有多远</strong>。留在这一带、把色调成自己的，一样算过。
+      </p>
+      <div id="crowd"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">拿走用 <small>token 名都从各家官方源文件核过</small></h2>
+      <p class="wb-note">
+        名字错一个字母，整块粘进去就是不生效，比不给还糟。每种格式的 token 名都对着官方仓库核过，
+        出处写在代码块的注释里。
+      </p>
+      <div class="wb-fmts" id="exportTabs" role="group" aria-label="导出格式"></div>
+      <p class="wb-fmt-note" id="exportNote"></p>
+      <pre class="wb-code"><code id="css"></code></pre>
+      <div class="wb-actions">
+        <button class="wb-btn" id="copyCss" type="button">复制</button>
+        <button class="wb-btn" id="reset" type="button">重新自动配一套</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../">Az-design 首页</a>
+          <a href="../brands/">中国设计体系色板</a>
+          <a href="../cjk-type/">中文排版体检</a>
+          <a href="../../posts/">文章</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="color.js?v=3"></script>
+  <script src="palette.js?v=3"></script>
+  <script src="export.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>

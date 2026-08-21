@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章 · Az-design</title>
+  <meta name="description" content="Az-design 的设计文章：对比度、深色模式、中文排版。讲清楚为什么这么做，而不只是怎么做。">
+  <link rel="canonical" href="https://design.azi36.com/posts/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="文章 · Az-design">
+  <meta property="og:description" content="讲清楚为什么，而不只是怎么做。">
+  <meta property="og:url" content="https://design.azi36.com/posts/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=2">
+  <link rel="stylesheet" href="../assets/brand.css?v=1">
+  <script src="../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../assets/favicon.svg">
+  <style>
+    main > section { margin: 0 0 64px; }
+    .pg-head { padding: 26px 0 0; max-width: 60ch; }
+    .pg-head h1 { font-size: clamp(27px, 4vw, 38px); margin: 0 0 12px; letter-spacing: -.02em; }
+    .pg-head p { color: var(--text-2); line-height: 1.85; margin: 0; }
+
+    .p-list { display: grid; gap: 16px; max-width: 46rem; }
+    .p-item {
+      display: block; padding: 24px 26px;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); box-shadow: var(--shadow-card);
+      text-decoration: none; color: inherit;
+      transition: transform .2s var(--ease), border-color .2s var(--ease);
+    }
+    .p-item:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .p-kicker { font-size: 12px; letter-spacing: .07em; color: var(--brand); margin: 0 0 10px; }
+    .p-item h2 { font-size: 20px; margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.35; }
+    .p-item p { color: var(--text-2); font-size: 14.5px; line-height: 1.8; margin: 0 0 14px; }
+    .p-meta { font-size: 12.5px; color: var(--text-3); display: flex; gap: 14px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../">首页</a>
+        <a href="../tools/contrast/">配色</a>
+        <a href="../tools/brands/">色板</a>
+        <a href="../tools/cjk-type/">排版</a>
+        <a href="../posts/" class="active">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="pg-head">
+      <h1>文章</h1>
+      <p>能算的地方给数，不能算的地方讲清楚是外推还是规范。每篇里的演示都跑在跟工具同一套引擎上。</p>
+    </section>
+
+    <section>
+      <div class="p-list">
+
+        <a class="p-item" href="wcag-dark-mode/">
+          <p class="p-kicker">对比度 · 深色模式</p>
+          <h2>为什么 WCAG 的对比度公式在深色模式下不准</h2>
+          <p>
+            同样 4.49:1，深字压白底 APCA 给 Lc 71，浅字压黑底只有 Lc 29，差了整整三档。
+            公式是对称的，人眼不是。这篇拆开讲那个 0.05 常数干了什么、光渗为什么只坑深色模式，
+            并拿一套真实的深色板算了一遍。
+          </p>
+          <p class="p-meta"><span>2026-08-22</span><span>约 9 分钟</span><span>带可拖动的演示</span></p>
+        </a>
+
+        <a class="p-item" href="cjk-contrast/">
+          <p class="p-kicker">对比度 · 中文排版</p>
+          <h2>汉字比拉丁字母更需要对比度</h2>
+          <p>
+            笔画更密、单笔更细、渲染损失更大，三件事叠在一起，
+            让拿拉丁字母做出来的可读性结论对中文并不成立。
+            这篇给出该往上提多少，也说清楚哪部分是外推、不是标准。
+          </p>
+          <p class="p-meta"><span>2026-08-22</span><span>约 8 分钟</span><span>带可拖动的演示</span></p>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../">Az-design 首页</a>
+          <a href="../tools/contrast/">配色工作台</a>
+          <a href="../tools/cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+</body>
+</html>

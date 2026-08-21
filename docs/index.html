@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Az-design · 设计这件事</title>
+  <meta name="description" content="一个讲设计的地方：能直接用的小工具，和把「为什么这么做」讲清楚的文章。第一个工具是配色工作台。">
+  <link rel="canonical" href="https://design.azi36.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="Az-design · 设计这件事">
+  <meta property="og:description" content="工具能用，道理讲得清。">
+  <meta property="og:url" content="https://design.azi36.com/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="stylesheet" href="assets/brand.css?v=1">
+  <script src="assets/site.js?v=1" defer></script>
+  <link rel="icon" href="assets/favicon.svg">
+  <style>
+    main > section { margin: 0 0 78px; }
+    @media (max-width: 860px) { main > section { margin-bottom: 56px; } }
+
+    .hero { padding: 26px 0 4px; max-width: 68ch; }
+    .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.2; margin: 0 0 16px; letter-spacing: -.025em; }
+    .hero h1 em { font-style: normal; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { color: var(--text-2); font-size: 16.5px; line-height: 1.85; margin: 0; }
+
+    .sec-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 6px; }
+    .sec-title h2 { font-size: 21px; margin: 0; letter-spacing: -.01em; }
+    .sec-title span { font-size: 13px; color: var(--text-3); }
+    .sec-lead { color: var(--text-2); font-size: 14.5px; line-height: 1.8; margin: 0 0 22px; max-width: 72ch; }
+
+    /* —— 工具卡 —— */
+    .tool-card {
+      display: grid; grid-template-columns: 1fr 300px; gap: 30px; align-items: center;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); box-shadow: var(--shadow-card);
+      padding: 28px; text-decoration: none; color: inherit;
+      transition: transform .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .tool-card:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: var(--shadow-float); }
+    @media (max-width: 780px) { .tool-card { grid-template-columns: 1fr; gap: 22px; } }
+
+    .tc-kicker { font-size: 12px; letter-spacing: .09em; color: var(--brand); margin: 0 0 9px; }
+    .tool-card h3 { font-size: 23px; margin: 0 0 11px; letter-spacing: -.015em; }
+    .tool-card p { color: var(--text-2); font-size: 14.5px; line-height: 1.8; margin: 0 0 16px; }
+    .tc-points { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 7px; }
+    .tc-points li { font-size: 13.5px; color: var(--text-2); padding-left: 19px; position: relative; line-height: 1.6; }
+    .tc-points li::before {
+      content: ""; position: absolute; left: 3px; top: 8px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--brand);
+    }
+    .tc-go { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--brand); font-weight: 500; }
+    .tool-card:hover .tc-go span { transform: translateX(3px); }
+    .tc-go span { transition: transform .2s var(--ease); display: inline-block; }
+
+    /* 卡片右边那张小图：直接拿工具本身的输出当插图 —— 一条色阶 + 两个判定 */
+    .tc-demo { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .tc-ramp { display: grid; grid-template-columns: repeat(11, 1fr); height: 46px; }
+    .tc-rows { padding: 12px 13px; background: var(--bg-soft); display: grid; gap: 9px; }
+    .tc-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .tc-chip { width: 15px; height: 15px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.08); }
+    .tc-label { color: var(--text-2); flex: 1; }
+    .tc-pill { padding: 1.5px 7px; border-radius: 999px; font-size: 10.5px; white-space: nowrap; }
+    .tc-ok { background: #e9f7ef; color: #12633c; }
+    .tc-no { background: #fdeceb; color: #a1231c; }
+
+    /* ⚠ 深色两条必须逐行一致：一条走属性（手动开关），一条走媒体查询（跟随系统） */
+    :root[data-theme="dark"] .tc-ok { background: #10301f; color: #6ee7a8; }
+    :root[data-theme="dark"] .tc-no { background: #3a1614; color: #ff9c93; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .tc-ok { background: #10301f; color: #6ee7a8; }
+      :root:not([data-theme="light"]) .tc-no { background: #3a1614; color: #ff9c93; }
+    }
+
+    /* —— 在做什么 —— */
+    .plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 800px) { .plan { grid-template-columns: 1fr; } }
+    .plan-item {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); padding: 20px;
+    }
+    .plan-item h4 { font-size: 15.5px; margin: 0 0 9px; }
+    .plan-item p { color: var(--text-2); font-size: 13.5px; line-height: 1.75; margin: 0; }
+    .plan-tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: var(--bg-hover); color: var(--text-3); margin-bottom: 11px;
+    }
+    .plan-link {
+      text-decoration: none; color: inherit; box-shadow: var(--shadow-card);
+      transition: transform .2s var(--ease), border-color .2s var(--ease);
+    }
+    .plan-link:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .plan-link .plan-tag { background: var(--brand-light); color: var(--brand); }
+
+    /* —— 立场 —— */
+    .stance { border-left: 2px solid var(--border); padding-left: 22px; max-width: 70ch; }
+    .stance p { color: var(--text-2); font-size: 14.5px; line-height: 1.9; margin: 0 0 14px; }
+    .stance p:last-child { margin-bottom: 0; }
+    .stance strong { color: var(--text); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="./">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="./" class="active">首页</a>
+        <a href="tools/contrast/">配色</a>
+        <a href="tools/brands/">色板</a>
+        <a href="tools/cjk-type/">排版</a>
+        <a href="posts/">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <h1>做设计的时候，<em>总有一步没人替你做</em></h1>
+      <p>
+        配色工具挑完色不校对比度，检查工具校完不给你色阶，两边都不管深色模式那一套要重来一遍。
+        中间那几步，一直是复制粘贴在几个标签页之间来回倒腾。
+        这个站就是来接那几步的。
+      </p>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>工具</h2>
+        <span>能直接用，不用注册，不上传任何东西</span>
+      </div>
+      <p class="sec-lead">全部在你的浏览器里算完，关掉页面就什么都不剩。</p>
+
+      <a class="tool-card" href="tools/contrast/">
+        <div>
+          <p class="tc-kicker">№ 001</p>
+          <h3>配色工作台</h3>
+          <p>给一个主色，一路走到能粘进项目的 CSS 变量。</p>
+          <ul class="tc-points">
+            <li>色阶按 OKLCH 生成，感知均匀；你给的那个色本身就在阶梯里，不是被换掉的近似色</li>
+            <li>状态色和语义色一并推出来，危险色不会跟着主色转成紫的</li>
+            <li>浅色深色两套<strong>同时</strong>校，WCAG 2.1 和 APCA 两个数一起给</li>
+            <li>顺手量一下你离 Tailwind / shadcn 那几个默认色号有多远。判的是<strong>撞不撞色号</strong>，不是你是不是蓝紫；留在这一带、把色调成自己的，一样算过</li>
+            <li>九种导出：CSS、Tailwind v3/v4、shadcn/ui、Element Plus、Ant、SCSS、Design Tokens，<strong>外加一段能直接粘给 AI 的约束</strong></li>
+          </ul>
+          <span class="tc-go">打开工作台 <span>→</span></span>
+        </div>
+        <div class="tc-demo" aria-hidden="true">
+          <div class="tc-ramp">
+            <i style="background:#f1f9fa"></i><i style="background:#e1f4f5"></i><i style="background:#c5e9ec"></i>
+            <i style="background:#a1dadf"></i><i style="background:#73c7ce"></i><i style="background:#47b3bc"></i>
+            <i style="background:#1a9ea7"></i><i style="background:#00858d"></i><i style="background:#016c73"></i>
+            <i style="background:#0b5459"></i><i style="background:#063437"></i>
+          </div>
+          <div class="tc-rows">
+            <div class="tc-row"><span class="tc-chip" style="background:#1c3133"></span><span class="tc-label">正文 · 浅色</span><span class="tc-pill tc-ok">13.67:1</span><span class="tc-pill tc-ok">Lc 100</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#e7f1f2"></span><span class="tc-label">正文 · 深色</span><span class="tc-pill tc-ok">16.40:1</span><span class="tc-pill tc-ok">Lc 97</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#73a9ae"></span><span class="tc-label">弱化文字 · 浅色</span><span class="tc-pill tc-no">2.62:1</span><span class="tc-pill tc-no">Lc 51</span></div>
+          </div>
+        </div>
+      </a>
+
+      <a class="tool-card" href="tools/brands/" style="margin-top:16px">
+        <div>
+          <p class="tc-kicker">№ 002</p>
+          <h3>中国设计体系色板</h3>
+          <p>国内大厂公开的设计体系主色和官方色阶，收在一处。</p>
+          <ul class="tc-points">
+            <li>Ant Design、TDesign、WeUI、Arco、Semi、Element Plus、NutUI、Vant 共 8 套</li>
+            <li>色值不是抄的，是脚本从各家源文件里直接解析的，<strong>每条都能点到出处</strong></li>
+            <li>顺手算好这个色上该放白字还是黑字，够不够正文级一目了然</li>
+            <li><strong>八套里有五套，主色配白字达不到 WCAG AA</strong>。数字就在那儿，自己看</li>
+          </ul>
+          <span class="tc-go">翻色板 <span>→</span></span>
+        </div>
+        <div class="tc-demo" aria-hidden="true">
+          <div class="tc-ramp">
+            <i style="background:#ecf2fe"></i><i style="background:#d4e3fc"></i><i style="background:#bbd3fb"></i>
+            <i style="background:#96bbf8"></i><i style="background:#699ef5"></i><i style="background:#4787f0"></i>
+            <i style="background:#266fe8"></i><i style="background:#0052d9"></i><i style="background:#0034b5"></i>
+            <i style="background:#001f97"></i><i style="background:#165dff"></i>
+          </div>
+          <div class="tc-rows">
+            <div class="tc-row"><span class="tc-chip" style="background:#0052d9"></span><span class="tc-label">TDesign 配白字</span><span class="tc-pill tc-ok">6.54:1</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#1677ff"></span><span class="tc-label">Ant Design 配白字</span><span class="tc-pill tc-no">4.10:1</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#409eff"></span><span class="tc-label">Element Plus 配白字</span><span class="tc-pill tc-no">2.78:1</span></div>
+          </div>
+        </div>
+      </a>
+
+      <a class="tool-card" href="tools/cjk-type/" style="margin-top:16px">
+        <div>
+          <p class="tc-kicker">№ 003</p>
+          <h3>中文排版体检</h3>
+          <p>大部分中文网页的排版问题不是审美问题，是参数抄错了。</p>
+          <ul class="tc-points">
+            <li>行高 1.5 是照着拉丁字母调的：小写字母只占 em 框的一半，剩下半格天然是行间留白</li>
+            <li>汉字要把格子填满，字面约占 <strong>0.86</strong>。同样 1.5 的行高，实际留白从 0.98em 掉到 0.64em</li>
+            <li>所以中文该给 <strong>1.84</strong>。这个数是算出来的，正好落在中文排版一贯的经验区间里</li>
+            <li>每行字数、字体栈顺序、字重、标点挤压一并查</li>
+            <li>顺带查标点：省略号写成三个句点、破折号写成一个短横，AI 生成的中文里几乎必现</li>
+          </ul>
+          <span class="tc-go">去体检 <span>→</span></span>
+        </div>
+        <div class="tc-demo" aria-hidden="true">
+          <div class="tc-rows">
+            <div class="tc-row"><span class="tc-label">拉丁 line-height 1.5</span><span class="tc-pill tc-ok">留白 0.98em</span></div>
+            <div class="tc-row"><span class="tc-label">汉字 line-height 1.5</span><span class="tc-pill tc-no">留白 0.64em</span></div>
+            <div class="tc-row"><span class="tc-label">汉字 line-height 1.84</span><span class="tc-pill tc-ok">留白 0.98em</span></div>
+            <div class="tc-row"><span class="tc-label">每行 65 字（照抄拉丁）</span><span class="tc-pill tc-no">太宽</span></div>
+            <div class="tc-row"><span class="tc-label">每行 36 字</span><span class="tc-pill tc-ok">max-width: 36em</span></div>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>文章</h2>
+        <span>讲清楚为什么，而不只是怎么做</span>
+      </div>
+      <p class="sec-lead">能算的地方给数，不能算的地方讲清楚是外推还是规范。每篇里的演示都跑在跟工具同一套引擎上。</p>
+      <div class="plan">
+        <a class="plan-item plan-link" href="posts/wcag-dark-mode/">
+          <span class="plan-tag">对比度 · 深色模式</span>
+          <h4>为什么 WCAG 的对比度公式在深色模式下不准</h4>
+          <p>同样 4.49:1，深字压白底 APCA 给 Lc 71，浅字压黑底只有 Lc 29，差了整整三档。公式是对称的，人眼不是。</p>
+        </a>
+        <a class="plan-item plan-link" href="posts/cjk-contrast/">
+          <span class="plan-tag">对比度 · 中文排版</span>
+          <h4>汉字比拉丁字母更需要对比度</h4>
+          <p>笔画更密、单笔更细、渲染损失更大。三件事叠在一起，拿拉丁字母做出来的可读性结论对中文并不成立。</p>
+        </a>
+        <a class="plan-item plan-link" href="posts/">
+          <span class="plan-tag">全部</span>
+          <h4>文章列表</h4>
+          <p>还在写：反撞衫那套方法怎么来的、状态色和语义色该怎么从主色推。</p>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <h2>接下来</h2>
+        <span>按这个顺序做，做完一个上一个</span>
+      </div>
+      <p class="sec-lead">写在这儿是给自己立个字据，省得又跑去开新坑。</p>
+      <div class="plan">
+        <div class="plan-item">
+          <span class="plan-tag">下一个</span>
+          <h4>中文排版的文章</h4>
+          <p>工具已经上线，方法还没写成文章。想讲同一件事的另一面：为什么英文设计天生更容易出效果。拉丁字母有升部降部、有大小写、有连字，本身就是一堆现成的层次；中文全是同样大小的方块，层次得靠别的东西做出来。</p>
+        </div>
+        <div class="plan-item">
+          <span class="plan-tag">缺素材</span>
+          <h4>营销品牌色</h4>
+          <p>淘宝橙、B 站粉这类。网上流传的那串 hex 大多找不到可核对的官方出处，所以现在一条没收。等翻到官方的 VI 手册或开放平台设计指南再补，同样标出处。</p>
+        </div>
+        <div class="plan-item">
+          <span class="plan-tag">已经有了</span>
+          <h4>给 AI 用的 skill</h4>
+          <p>整套引擎打包成一个能离线跑的命令行，扔进 <code>.claude/skills/</code> 就能让 AI 自己算配色。测试盯着它跟网页算出的结果<strong>逐字节相同</strong>。仓库里的 <code>skill/az-design-color/</code>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title"><h2>这个站的立场</h2></div>
+      <div class="stance">
+        <p><strong>先给数，再给话。</strong>能算出来的事不靠感觉。哪一格不达标就标红，包括这个站自己用的颜色。</p>
+        <p><strong>两把尺子一起用。</strong>WCAG 2.1 是现行规范，验收和法规认它；APCA 是 WCAG 3 的草案，深色模式下更贴近实际观感。谁也不替谁，打架的地方直说。</p>
+        <p><strong>不替中文将就。</strong>可读性研究几乎都是拿拉丁字母做的，结论直接套到汉字上并不成立。这个站会把这类差别单独拎出来讲。</p>
+        <p><strong>工具不留痕。</strong>不注册、不上传、不埋点，全在浏览器里算完，关掉页面就什么都不剩。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="tools/contrast/">配色工作台</a>
+          <a href="tools/cjk-type/">中文排版体检</a>
+          <a href="posts/">文章</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+</body>
+</html>

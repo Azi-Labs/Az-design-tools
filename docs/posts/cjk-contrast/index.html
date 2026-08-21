@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉字比拉丁字母更需要对比度 · Az-design</title>
+  <meta name="description" content="同样的字号、同样的对比度，中文比英文先糊。笔画密度、字腔大小、字重差异三件事叠在一起，让照搬英文的可读性结论对中文并不成立。">
+  <link rel="canonical" href="https://design.azi36.com/posts/cjk-contrast/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="汉字比拉丁字母更需要对比度">
+  <meta property="og:description" content="可读性研究几乎都是拿拉丁字母做的，结论套到汉字上并不成立。">
+  <meta property="og:url" content="https://design.azi36.com/posts/cjk-contrast/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../assets/post.css?v=1">
+  <script src="../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <style>
+    /* 这一页专有：笔画密度那张对照图 */
+    .glyph-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
+    .glyph {
+      width: 62px; height: 62px; border: 1px solid var(--border); border-radius: var(--radius);
+      display: grid; place-items: center; background: var(--bg-soft);
+      font-size: 38px; line-height: 1; position: relative;
+    }
+    .glyph b { font-weight: 400; }
+    .glyph i {
+      position: absolute; bottom: 3px; right: 5px; font-style: normal;
+      font-size: 10px; color: var(--text-3);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../">首页</a>
+        <a href="../../tools/contrast/">配色</a>
+        <a href="../../tools/brands/">色板</a>
+        <a href="../../tools/cjk-type/">排版</a>
+        <a href="../../posts/" class="active">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <article>
+      <div class="post-head">
+        <p class="post-kicker">对比度 · 中文排版</p>
+        <h1>汉字比拉丁字母<br>更需要对比度</h1>
+        <p class="post-lead">
+          可读性的研究、规范、经验值，几乎都是拿拉丁字母做出来的。
+          直接套到汉字上并不成立。同样的字号、同样的对比度，中文先糊。
+          这篇拆开讲三个原因，以及该往上提多少。
+        </p>
+        <p class="post-meta"><span>2026-08-22</span><span>约 8 分钟</span></p>
+      </div>
+
+      <div class="post-body">
+
+        <p>
+          先自己看。下面这块，中文和英文用的是<strong>同一个颜色、同一个字号</strong>，
+          拖滑杆把对比度往下压，看哪一边先撑不住。「眯眼」那个按钮加一点模糊，
+          粗略模拟低分辨率屏幕和裸眼近视的情况。
+        </p>
+
+        <div class="demo" data-demo="cjk">
+          <p class="demo-title">同样的对比度，谁先糊</p>
+          <div class="demo-ctl">
+            <label>APCA 目标 <input type="range" min="30" max="105" step="1" value="75"></label>
+            <output>Lc 75</output>
+            <button class="demo-toggle" type="button" aria-pressed="false">眯眼看</button>
+          </div>
+          <div class="demo-sizes demo-blur" data-stage style="background:#fff;padding:16px;border-radius:8px">
+            <div class="demo-size-row">
+              <span class="ds-tag">12px</span>
+              <span style="font-size:12px;line-height:1.8">这一行是十二像素的中文正文，笔画挤在一起。</span>
+              <span class="ds-en" style="font-size:12px;line-height:1.8">Twelve pixel Latin body text here.</span>
+            </div>
+            <div class="demo-size-row">
+              <span class="ds-tag">14px</span>
+              <span style="font-size:14px;line-height:1.8">这一行是十四像素的中文正文，笔画挤在一起。</span>
+              <span class="ds-en" style="font-size:14px;line-height:1.8">Fourteen pixel Latin body text here.</span>
+            </div>
+            <div class="demo-size-row">
+              <span class="ds-tag">16px</span>
+              <span style="font-size:16px;line-height:1.8">这一行是十六像素的中文正文，笔画挤在一起。</span>
+              <span class="ds-en" style="font-size:16px;line-height:1.8">Sixteen pixel Latin body text here.</span>
+            </div>
+          </div>
+          <p class="demo-foot">
+            当前色值 <b data-hex></b>，白底上 WCAG <b data-ratio></b>（<b data-wcag></b>）。
+            背景固定用白色，是为了让变量只剩对比度这一个。
+          </p>
+        </div>
+
+        <p>
+          往下压到 Lc 75，也就是 APCA 认可的"正文可用"档，英文那几行还清楚，
+          中文 12px 那行已经开始发灰发糊了。这不是错觉，有三个叠加的原因。
+        </p>
+
+        <h2>一、同样的框，塞的笔画差一个数量级</h2>
+
+        <p>
+          拉丁小写字母的骨架极简：<code>o</code> 一个圈，<code>a e c</code> 一两笔，
+          最复杂的 <code>m</code> 也不过三根竖加两个肩。汉字呢：
+        </p>
+
+        <div class="post-fig">
+          <div class="glyph-row">
+            <span class="glyph"><b>o</b><i>1</i></span>
+            <span class="glyph"><b>m</b><i>3</i></span>
+            <span class="glyph"><b>的</b><i>8</i></span>
+            <span class="glyph"><b>是</b><i>9</i></span>
+            <span class="glyph"><b>说</b><i>9</i></span>
+            <span class="glyph"><b>操</b><i>16</i></span>
+            <span class="glyph"><b>警</b><i>19</i></span>
+          </div>
+          <figcaption>右下角是笔画数。这些都是正文里天天出现的常用字，不是生僻字。</figcaption>
+        </div>
+
+        <p>
+          笔画多了，笔画之间的空白（字腔）就必然变窄。
+          <strong>而人眼分辨文字靠的不是笔画本身，是笔画之间的空白。</strong>
+          「日」和「目」的区别就是中间多一道横；「未」和「末」的区别是哪一横更长。
+          这些区别全落在几个像素宽的缝隙上。
+        </p>
+
+        <p>
+          用信号的说法：汉字的空间频率高得多。对比度下降的时候，
+          高频成分永远先丢：大轮廓还在，细节先没。
+          于是中文糊掉的表现不是"看不见"，是"认不出是哪个字"，
+          得靠上下文猜，读起来就累。
+        </p>
+
+        <h3>有一点是汉字占便宜的，得说清楚</h3>
+
+        <p>
+          汉字几乎撑满整个字框，而拉丁小写的主体高度（x-height）通常只有字号的一半上下。
+          所以同样 16px，中文<strong>看上去更大</strong>。
+          这一点确实是有利的，也是很多人觉得"中文不用调"的直觉来源。
+        </p>
+
+        <p>
+          但这两件事的作用方向不一样：字面大，帮的是"看得见"；
+          字腔小，害的是"认得出"。正文阅读拼的是后者。
+        </p>
+
+        <h2>二、中文字体的 Regular，实际比拉丁的 Regular 更细</h2>
+
+        <p>
+          这是个被结构逼出来的结果。要在同一个字框里塞下十几笔而不糊成一团，
+          单笔就必须做细。所以中文字体的常规字重，笔画的绝对粗细往往达不到
+          同字号拉丁常规字重的水平。尤其是竖笔以外的横笔，为了留出行气还会更细。
+        </p>
+
+        <p>
+          这一点在<strong>黑体/无衬线</strong>里最明显。宋体靠横细竖粗、
+          靠衬线（字脚）把节奏撑住，屏幕上小字反而更容易散架；
+          而黑体笔画粗细均匀，一旦整体做细，就是整片一起变淡。
+        </p>
+
+        <h2>三、抗锯齿和光渗，专门吃细笔画</h2>
+
+        <p>
+          屏幕渲染时，一根不足整像素宽的笔画会被抗锯齿摊成几个灰点。
+          笔画越细，"真正达到目标颜色的像素"占比越低，
+          <strong>实际落到眼睛里的对比度低于你设置的那个值。</strong>
+          汉字满篇都是这种细笔画，损失是成片发生的。
+        </p>
+
+        <p>
+          深色模式还要再加一层。浅色的字压在深色底上会发生光渗
+          （亮区往暗处溢出），笔画显得更胖，
+          对拉丁字母来说这顶多是"看着粗一点"，
+          对本来缝隙就只有一两像素的汉字来说，是<strong>缝隙被直接填死</strong>。
+          「四」变成一个黑块，「臘」糊成一团。
+        </p>
+
+        <blockquote>
+          <p>三件事叠加：笔画更密、单笔更细、渲染损失更大。所以同样的数字，中文的实际观感要打折。</p>
+        </blockquote>
+
+        <h2>那该提多少</h2>
+
+        <p>
+          APCA 本身其实已经给出了思路。它的用法不是"看 Lc 过没过线"，
+          而是拿<strong>字号和字重去查一张表</strong>：同样的 Lc，
+          字越小、笔画越细，要求就越高。
+        </p>
+
+        <p>
+          汉字正文在这张表上的位置，相当于比同字号的拉丁正文<strong>再细一档</strong>。
+          顺着这个逻辑外推，我在<a href="../../tools/contrast/">配色工作台</a>里
+          给中文正文用的是这条线：
+        </p>
+
+        <div class="post-table-wrap">
+          <table>
+            <thead><tr><th>用途</th><th>拉丁</th><th>中文</th></tr></thead>
+            <tbody>
+              <tr><td>正文</td><td class="num">Lc 75</td><td class="num">Lc 90</td></tr>
+              <tr><td>次要文字</td><td class="num">Lc 60</td><td class="num">Lc 75</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>几条更具体的：</p>
+
+        <ul>
+          <li><strong>中文正文别低于 16px。</strong>14px 在高分屏上勉强，在 1080p 的外接显示器上就开始费劲了，而后者仍然是国内办公场景的大多数。</li>
+          <li><strong>深色模式下别给中文用 Light / 300 字重。</strong>光渗加细笔画，是最糟的组合。深色那套的中文正文，字重宁可比浅色那套重一档。</li>
+          <li><strong>弱化文字别只靠调淡。</strong>拉丁排版里把颜色调淡来区分层次很常见，中文这么干掉得快。改用字号、间距、位置来分层，颜色只降一点点。</li>
+          <li><strong>中英混排时，瓶颈永远是中文那部分。</strong>按中文的线来定，英文自然富余。</li>
+        </ul>
+
+        <div class="post-caveat">
+          <p><b>这篇的边界在哪</b></p>
+          <p>
+            上面那张「中文该用多少 Lc」的表<b>是外推，不是标准</b>。
+            APCA 目前没有公开的 CJK 字重查找表，WCAG 2.1 也完全没有区分书写系统。
+            我是按 APCA 自己"笔画越细要求越高"的逻辑，把汉字正文当作比同字号拉丁再细一档来推的。
+            工作台里这一档也明确标成<b>建议</b>，不当作硬性要求，就是这个原因。
+          </p>
+          <p>
+            另外，中文屏幕可读性的实证研究比拉丁那边少得多，
+            而且多集中在阅读速度和字号，不是对比度。
+            如果你手上有更硬的数据，我很想看到，这一档随时可以按证据调整。
+          </p>
+        </div>
+
+        <h2>动手</h2>
+
+        <p>
+          <a href="../../tools/contrast/">配色工作台</a>
+          的预览区里，正文那一段特意中英各摆了一行，就是为了让这个差别当场看得见；
+          双查表里中文那一档也是单独判的。
+          文章里所有数字和这块演示，用的都是同一套引擎。
+        </p>
+
+      </div>
+
+      <div class="post-next">
+        <h3>接着看</h3>
+        <a href="../wcag-dark-mode/">
+          <b>为什么 WCAG 的对比度公式在深色模式下不准</b>
+          <span>同样 4.5:1，深字压白底 Lc 71，浅字压黑底只有 Lc 29。公式是对称的，人眼不是。</span>
+        </a>
+        <a href="../../tools/contrast/">
+          <b>配色工作台</b>
+          <span>浅深双查、双口径、中文单独判档，导出成对的 CSS 变量。</span>
+        </a>
+      </div>
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../">Az-design 首页</a>
+          <a href="../">全部文章</a>
+          <a href="../../tools/contrast/">配色工作台</a>
+          <a href="../../tools/cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../tools/contrast/color.js?v=3"></script>
+  <script src="../../assets/post.js?v=1"></script>
+</body>
+</html>

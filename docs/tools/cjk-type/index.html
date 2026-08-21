@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中文排版体检 · Az-design</title>
+  <meta name="description" content="把拉丁排版的参数直接套到方块字上，每一条的前提都不成立。行高、字号、每行字数、字体顺序、标点，一次查完，每条都算给你看。">
+  <link rel="canonical" href="https://design.azi36.com/tools/cjk-type/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="中文排版体检 · Az-design">
+  <meta property="og:description" content="行高 1.5 是照着拉丁字母调的。汉字要填满格子，同样的行高实际留白少了六成。">
+  <meta property="og:url" content="https://design.azi36.com/tools/cjk-type/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../assets/brand.css?v=1">
+  <script src="../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <style>
+    main > section { margin: 0 0 34px; }
+    .pg-head { padding: 26px 0 4px; max-width: 66ch; }
+    .pg-head h1 { font-size: clamp(27px, 4vw, 38px); margin: 0 0 12px; letter-spacing: -.02em; }
+    .pg-head p { color: var(--text-2); line-height: 1.85; margin: 0 0 10px; }
+
+    .wb-panel {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); box-shadow: var(--shadow-card); padding: 24px;
+    }
+    .wb-h2 { font-size: 17px; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .wb-h2 small { font-size: 12.5px; font-weight: 400; color: var(--text-3); }
+    .wb-note { font-size: 13px; color: var(--text-2); line-height: 1.85; margin: 0 0 18px; max-width: 78ch; }
+
+    /* —— 控件 —— */
+    .ty-ctrls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; }
+    .ty-f { display: grid; gap: 5px; }
+    .ty-f > label { font-size: 12px; color: var(--text-3); display: flex; justify-content: space-between; gap: 8px; }
+    .ty-f > label b { color: var(--text); font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ty-f input[type="range"] { width: 100%; accent-color: var(--brand); }
+    .ty-f input[type="text"], .ty-f select {
+      width: 100%; padding: 7px 9px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font: inherit; font-size: 13px;
+    }
+    .ty-f input[type="text"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .ty-checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+    .ty-checks label { font-size: 12.5px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+    .ty-checks input { accent-color: var(--brand); }
+    .ty-preset { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .ty-preset button {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer;
+      transition: border-color .16s var(--ease), color .16s var(--ease);
+    }
+    .ty-preset button:hover { border-color: var(--brand); color: var(--text); }
+
+    /* —— 对照预览 —— */
+    .ty-prev { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .ty-prev { grid-template-columns: 1fr; } }
+    .ty-col { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .ty-col > h4 {
+      margin: 0; padding: 8px 12px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border-bottom: 1px solid var(--border); color: var(--text-2);
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .ty-col > h4 span { font-weight: 400; color: var(--text-3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ty-body { padding: 16px 18px; }
+    .ty-body p { margin: 0 0 1em; }
+    .ty-body p:last-child { margin-bottom: 0; }
+
+    /* —— 报告 —— */
+    .ty-rep { display: grid; gap: 10px; }
+    .ty-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; }
+    .ty-item.fail { border-left: 3px solid var(--c-fail, #c0392b); }
+    .ty-item.warn { border-left: 3px solid var(--c-warn, #b8860b); }
+    .ty-item.pass { border-left: 3px solid var(--c-pass, #2e7d4f); }
+    .ty-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .ty-top h4 { margin: 0; font-size: 13.5px; }
+    .ty-found {
+      font-size: 11.5px; color: var(--text-3);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .ty-why { font-size: 12.5px; color: var(--text-2); line-height: 1.85; margin: 7px 0 0; }
+    .ty-fix {
+      margin: 9px 0 0; padding: 7px 10px; border-radius: var(--radius); background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
+      color: var(--text); overflow-x: auto; white-space: pre;
+    }
+    .ty-sum { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    /* —— 文本体检 —— */
+    #textIn {
+      width: 100%; min-height: 150px; resize: vertical; padding: 12px 14px;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font: inherit; font-size: 14px; line-height: 1.85;
+    }
+    .ty-samples { display: grid; gap: 4px; margin: 8px 0 0; }
+    .ty-sample {
+      font-size: 11.5px; color: var(--text-2); padding: 4px 8px; border-radius: 4px;
+      background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-x: auto; white-space: pre;
+    }
+    .ty-out { margin-top: 18px; }
+
+    /* —— 导出 —— */
+    .ty-css {
+      margin: 0; padding: 16px 18px; border-radius: var(--radius); background: var(--surface);
+      border: 1px solid var(--border); overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.8; color: var(--text);
+    }
+    .ty-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .ty-copy {
+      padding: 6px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer;
+      transition: border-color .16s var(--ease);
+    }
+    .ty-copy:hover { border-color: var(--brand); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 500; border: 1px solid var(--border); color: var(--text-2);
+    }
+    .badge.pass { border-color: var(--c-pass, #2e7d4f); color: var(--c-pass, #2e7d4f); }
+    .badge.warn { border-color: var(--c-warn, #b8860b); color: var(--c-warn, #b8860b); }
+    .badge.fail { border-color: var(--c-fail, #c0392b); color: var(--c-fail, #c0392b); }
+
+    :root { --c-pass: #1f7a4d; --c-warn: #8a6100; --c-fail: #b3261e; }
+    :root[data-theme="dark"] { --c-pass: #7ddba6; --c-warn: #e5c05a; --c-fail: #ff9d94; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --c-pass: #7ddba6; --c-warn: #e5c05a; --c-fail: #ff9d94; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../">首页</a>
+        <a href="../../tools/contrast/">配色</a>
+        <a href="../../tools/brands/">色板</a>
+        <a href="../../tools/cjk-type/" class="active">排版</a>
+        <a href="../../posts/">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="pg-head">
+      <h1>中文排版体检</h1>
+      <p>
+        大部分中文网页的排版问题不是审美问题，是<strong>参数抄错了</strong>。
+        行高 1.5、每行 45–75 字符、字距收紧，这些数是照着拉丁字母的形状调出来的，
+        搬到方块字上，前提全都不成立。
+      </p>
+      <p>
+        每条都把拉丁那个数<strong>是怎么来的</strong>摊开，再换成汉字重算一遍。算得对不对，你自己能验。
+      </p>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">调参数 <small>右边实时跟着变，左边永远是拉丁那套数值</small></h2>
+      <p class="wb-note">
+        不知道从哪开始，就点下面的预设。「AI 常见写法」那一组是把拉丁参数原样套过来的结果，
+        也是最常在生成的页面里看到的一组。
+      </p>
+      <div class="ty-ctrls" id="ctrls"></div>
+      <div class="ty-checks" id="checks"></div>
+      <div class="ty-preset" id="presets"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">看效果 <small>同一段字，同一个字号，只有排版参数不同</small></h2>
+      <div class="ty-prev">
+        <div class="ty-col">
+          <h4>照拉丁参数排 <span id="lhLatin"></span></h4>
+          <div class="ty-body" id="prevBad"></div>
+        </div>
+        <div class="ty-col">
+          <h4>你现在的参数 <span id="lhNow"></span></h4>
+          <div class="ty-body" id="prevGood"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">体检报告 <small>每条都说清「拉丁那个数怎么来的」</small></h2>
+      <div class="ty-sum" id="sum"></div>
+      <div class="ty-rep" id="report"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">标点体检 <small>粘一段中文进来</small></h2>
+      <p class="wb-note">
+        跟 CSS 无关的另一类问题：标点本身写错了。省略号变成三个句点，破折号变成一个短横。
+        AI 生成的中文里这几样几乎必现，它是照着英文的标点习惯拼出来的。
+      </p>
+      <textarea id="textIn" spellcheck="false"></textarea>
+      <div class="ty-out" id="textOut"></div>
+    </section>
+
+    <section class="wb-panel">
+      <h2 class="wb-h2">拿走用 <small>按你现在的参数生成，注释说明每个值的来历</small></h2>
+      <div class="ty-bar">
+        <button class="ty-copy" id="copyCss" type="button">复制</button>
+        <span class="ty-found" id="copyMsg"></span>
+      </div>
+      <pre class="ty-css" id="cssOut"></pre>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../">Az-design 首页</a>
+          <a href="../contrast/">配色工作台</a>
+          <a href="../brands/">中国设计体系色板</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="type.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

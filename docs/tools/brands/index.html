@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国设计体系色板 · Az-design</title>
+  <meta name="description" content="Ant Design、TDesign、WeUI、Arco、Semi、Element Plus、NutUI、Vant 的官方主色与色阶。每条都标出处，并当场算好该配白字还是黑字。">
+  <link rel="canonical" href="https://design.azi36.com/tools/brands/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="中国设计体系色板 · Az-design">
+  <meta property="og:description" content="每个色值都能点到出处，还顺手告诉你该配白字还是黑字。">
+  <meta property="og:url" content="https://design.azi36.com/tools/brands/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../assets/brand.css?v=1">
+  <script src="../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <style>
+    main > section { margin: 0 0 56px; }
+    .pg-head { padding: 26px 0 0; max-width: 66ch; }
+    .pg-head h1 { font-size: clamp(27px, 4vw, 38px); margin: 0 0 12px; letter-spacing: -.02em; }
+    .pg-head p { color: var(--text-2); line-height: 1.85; margin: 0 0 10px; }
+    .pg-sum { font-size: 13px; color: var(--text-3); }
+
+    .bcard {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg); box-shadow: var(--shadow-card);
+      padding: 24px; margin-bottom: 18px;
+    }
+    .bc-head { margin-bottom: 18px; }
+    .bc-title { display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap; margin-bottom: 7px; }
+    .bc-title h2 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+    .bc-owner {
+      font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
+      background: var(--bg-hover); color: var(--text-2);
+    }
+    .bc-note { font-size: 13.5px; color: var(--text-2); line-height: 1.75; margin: 0; max-width: 70ch; }
+
+    .bc-main { display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 720px) { .bc-main { grid-template-columns: 1fr; } }
+
+    .bc-facts { display: grid; gap: 13px; }
+    .bc-fact { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-3); }
+    .bc-fact code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; color: var(--text-2);
+    }
+
+    .bc-verdict { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .bc-vlabel { font-size: 12.5px; color: var(--text-3); }
+    .bc-chip { font-size: 12.5px; padding: 4px 13px; border-radius: 999px; }
+    .bc-vnum {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; color: var(--text-2);
+    }
+    .bc-vsay { font-size: 12.5px; color: var(--text-3); width: 100%; }
+
+    .bc-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; }
+    .bc-btn {
+      font-size: 13px; padding: 7px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+      text-decoration: none; white-space: nowrap;
+      transition: border-color .18s var(--ease), color .18s var(--ease);
+    }
+    .bc-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .bc-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .bc-btn.primary:hover { background: var(--brand-hover); color: #fff; }
+
+    .bc-sub { font-size: 13px; color: var(--text-3); font-weight: 500; margin: 24px 0 9px; }
+    .bc-ramp { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+    @media (max-width: 860px) { .bc-ramp { grid-template-columns: repeat(5, 1fr); } }
+    .bc-sem { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bc-sem .bs { min-width: 104px; }
+
+    .bs {
+      border: 0; border-radius: var(--radius); padding: 10px 9px 8px; min-height: 62px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+      cursor: pointer; text-align: left; font: inherit;
+      transition: transform .16s var(--ease);
+    }
+    .bs:hover { transform: translateY(-2px); }
+    .bs-big { min-height: 118px; padding: 14px 13px 12px; }
+    .bs-label { font-size: 11px; opacity: .85; }
+    .bs-big .bs-label { font-size: 12px; }
+    .bs-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; letter-spacing: -.01em;
+    }
+    .bs-big .bs-hex { font-size: 15px; font-weight: 600; }
+    .bs.is-primary { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .bc-checked { font-size: 11.5px; color: var(--text-3); margin: 20px 0 0; }
+
+    .scope {
+      border-left: 2px solid var(--border); padding-left: 22px; max-width: 68ch;
+    }
+    .scope p { color: var(--text-2); font-size: 14px; line-height: 1.9; margin: 0 0 14px; }
+    .scope p:last-child { margin-bottom: 0; }
+    .scope strong { color: var(--text); font-weight: 500; }
+    .scope code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .88em; padding: 1.5px 5px; border-radius: 4px;
+      background: var(--bg-soft); border: 1px solid var(--border-light);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../">首页</a>
+        <a href="../../tools/contrast/">配色</a>
+        <a href="../../tools/brands/" class="active">色板</a>
+        <a href="../../tools/cjk-type/">排版</a>
+        <a href="../../posts/">文章</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="pg-head">
+      <h1>中国设计体系色板</h1>
+      <p>
+        国内大厂公开的设计体系主色和官方色阶，收在一处。
+        色值不是抄来的，是脚本从各家源文件里直接解析的，<strong>每一条都能点到出处</strong>。
+        顺手还告诉你这个色上该放白字还是黑字，以及够不够格。
+      </p>
+      <p class="pg-sum" id="summary"></p>
+      <p class="pg-sum" id="finding"></p>
+    </section>
+
+    <section id="list"></section>
+
+    <section>
+      <h2 style="font-size:19px;margin:0 0 16px;letter-spacing:-.01em">收录标准，以及为什么没有淘宝橙</h2>
+      <div class="scope">
+        <p>
+          <strong>只收有公开源文件的。</strong>上面每个色值都对应一个具体的文件和一行代码，
+          点「看源文件」能自己核。找不到这样一行的，这页就不收。
+        </p>
+        <p>
+          所以你不会在这儿看到淘宝橙、B 站粉、小红书红这类<strong>营销品牌色</strong>。
+          它们当然存在，网上也到处流传着一串 hex，但绝大多数找不到可核对的官方出处：
+          要么来自某次运营活动的截图取色，要么是一传十十传百的以讹传讹。
+          混进一张标榜"可核对"的表里，整张表就都不可信了。
+        </p>
+        <p>
+          等找到官方的品牌规范文件（VI 手册、开放平台的设计指南这类），会单开一节补上，
+          并且同样标出处。<strong>另外只放色值和名称，不放任何 logo</strong>：
+          色值本身是事实数据，logo 涉及商标。
+        </p>
+        <p>
+          数据由 <code>tools/fetch-brands.mjs</code> 生成，重跑一次就能发现谁改了主色
+          （Ant Design 从 <code>#1890ff</code> 换到 <code>#1677ff</code> 就是这么一回事）。
+          解析器写成抓不到就报错，绝不静默跳过。宁可用旧数据，也不发一份缺条目的表。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../">Az-design 首页</a>
+          <a href="../contrast/">配色工作台</a>
+          <a href="../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../contrast/color.js?v=3"></script>
+  <script src="data.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

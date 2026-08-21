@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- 跟站标同一个图形：一条贝塞尔曲线，右下那颗橙点是点睛，补上曲线让出来的空 -->
+  <rect width="48" height="48" rx="11" fill="#016c73"/>
+  <path d="M13 35C13 21 31 27 31 15" fill="none" stroke="#f1f9fa" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/>
+</svg>

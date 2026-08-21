@@ -1,0 +1,14 @@
+{
+  "name": "az-design-tools",
+  "private": true,
+  "description": "design.azi36.com 的源码。站点是纯静态的，没有构建步骤；这里的依赖只给测试用。",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "skill": "node tools/build-skill.mjs",
+    "test": "node tools/test-color.mjs && node tools/test-page.mjs && node tools/test-posts.mjs && node tools/test-brands.mjs && node tools/test-export.mjs && node tools/test-cjk-type.mjs && node tools/test-skill.mjs && node tools/check.mjs"
+  },
+  "//": "brands = node tools/fetch-brands.mjs 重新采集色值",
+  "devDependencies": {
+    "jsdom": "^30.0.1"
+  }
+}
