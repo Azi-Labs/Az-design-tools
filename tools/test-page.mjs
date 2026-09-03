@@ -209,6 +209,52 @@ console.log('\n滑杆与随机');
   ok('随机后没有 NaN 漏进 CSS', !/NaN/.test($('#css').textContent));
 }
 
+console.log('\n浮动主色台：跟顶上那份必须是同一个 state');
+{
+  // 显隐靠的是取色区在不在视口里，jsdom 没有布局也没有 IntersectionObserver，
+  // 那条路测不了；能测的是「脚本没跑起来时它不许自己冒出来」，以及两边同步。
+  ok('HTML 里默认是收着的（脚本没跑就不该冒出来）', /id="dock"[^>]*hidden/.test(html) && /class="wb-dock off"/.test(html));
+  ok('脚本接管后交给类名控制（不再是 hidden）', $('#dock').hidden === false);
+
+  // 在浮动台上敲色值，顶上那份和整页都得跟着走
+  $('#dockHex').value = '#7048e8';
+  $('#dockHex').dispatchEvent(new w.Event('input', { bubbles: true }));
+  ok('在浮动台上改色，顶上的输入框跟着变', $('#hex').value === '#7048e8', $('#hex').value);
+  ok('浮动台上的色值标注也跟着变', $('#dockVal').textContent === '#7048e8', $('#dockVal').textContent);
+  ok('色阶跟着重算', $$('#scaleBrand .sw').map((n) => n.dataset.copy).includes('#7048e8'));
+
+  // 反过来：在顶上改，浮动台跟着走
+  $('#hex').value = '#12b886';
+  $('#hex').dispatchEvent(new w.Event('input', { bubbles: true }));
+  ok('在顶上改色，浮动台跟着变', $('#dockHex').value === '#12b886', $('#dockHex').value);
+  ok('两边的滑杆读数一致', $('#dH').value === $('#sH').value && $('#dL').value === $('#sL').value);
+
+  // 浮动台的滑杆也得能改色
+  $('#dC').value = '0.05';
+  $('#dC').dispatchEvent(new w.Event('input', { bubbles: true }));
+  ok('拖浮动台的色度滑杆，主色跟着变', Math.abs(parseFloat($('#cLabel').textContent) - 0.05) < 0.02, $('#cLabel').textContent);
+
+  const before = $('#dockBody').hidden;
+  $('#dockFold').dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('折叠按钮能收起来', $('#dockBody').hidden !== before);
+  ok('折叠状态写进 aria-expanded', $('#dockFold').getAttribute('aria-expanded') === String(!$('#dockBody').hidden));
+  $('#dockFold').dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('再点一下摊开', $('#dockBody').hidden === before);
+  ok('全程没抛错', errors.length === 0, errors.join(' | '));
+}
+
+console.log('\n导出代码框：限了高，工具条在框上面');
+{
+  const panel = $('#css').closest('section');
+  const kids = Array.from(panel.children).map((n) => n.className || n.tagName);
+  ok('「复制」那一排排在代码框前面', kids.indexOf('wb-actions') < kids.indexOf('wb-code'),
+     kids.join(' → '));
+  ok('行数写出来了', /^共 \d+ 行$/.test($('#cssLines').textContent), $('#cssLines').textContent);
+  const lines = $('#css').textContent.split('\n').length;
+  ok('行数跟代码框里的对得上', $('#cssLines').textContent === '共 ' + lines + ' 行');
+  ok('样式里给代码框限了高', /\.wb-code\s*\{[^}]*max-height/.test(html));
+}
+
 console.log('\n极端输入');
 {
   for (const v of ['#ffffff', '#000000', '#fefefe', '#010101']) {

@@ -57,6 +57,10 @@ for (const d of DATA) {
 }
 ok('没有重名的 id', new Set(DATA.map((d) => d.id)).size === DATA.length);
 
+/* jsdom 会把 style.background 里的 hex 存成 rgb()，比对前先换算 */
+const hexToRgbStr = (hex) =>
+  `rgb(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)})`;
+
 /* ---------- 页面 ---------- */
 
 console.log('\ntools/brands 页面');
@@ -84,6 +88,17 @@ console.log('\ntools/brands 页面');
     ok(`${d.name}：显示的比值 ${r.toFixed(2)}:1 属实`, shown.indexOf(r.toFixed(2)) === 0, shown);
   });
 
+  /* 快速跳转：一条也不能少，锚点必须真跳得到卡上 */
+  const chips = $$('#bnav a');
+  ok(`跳转栏有 ${DATA.length} 格`, chips.length === DATA.length, String(chips.length));
+  ok('每格都指到一张真实存在的卡',
+     chips.every((a, i) => a.getAttribute('href') === '#b-' + DATA[i].id && !!$('#b-' + DATA[i].id)));
+  ok('每格的名字跟卡上的一致', chips.every((a, i) => a.textContent === DATA[i].name));
+  ok('每格前面摆的是那一家的主色',
+     chips.every((a, i) => a.querySelector('i').style.background.replace(/\s/g, '')
+       === hexToRgbStr(DATA[i].primary)),
+     chips[0].querySelector('i').style.background);
+
   // 「拿去工作台」的链接得带得动主色
   const go = $('.bc-btn.primary');
   ok('第一张卡的「拿去工作台」带上了主色参数', go.getAttribute('href') === '../contrast/?c=' + DATA[0].primary.slice(1), go.getAttribute('href'));
@@ -99,6 +114,116 @@ console.log('\ntools/brands 页面');
   const finding = $('#finding').textContent;
   ok(`「有 ${notOk.length} 套差一点」这句是统计出来的，数量对得上`,
      notOk.length === 0 ? /全部达到/.test(finding) : finding.includes(`有 ${notOk.length} 套`), finding);
+}
+
+/* ---------- 源文件查看器 ----------
+   这一页的卖点是「每条都能点到出处」，所以「点开能看到那一行」这件事得真跑一遍：
+   文件用假的（真去取上游会让测试依赖网络），但命中判定、行号、色块、
+   ESC 关闭这些都是页面自己的逻辑。 */
+
+console.log('\n源文件查看器');
+{
+  const first = DATA[0];
+  const FAKE = [
+    '// 这是一个假的源文件，只给测试用',
+    'const blue = {',
+    '  6: ' + first.primary.toUpperCase() + ',',   // 故意写成大写：命中判定不该挑大小写
+    '};',
+    'const unrelated = 1;',
+    'const noise = 2;',
+    'const filler = 3;',
+    'const tail = 4;',
+  ].join('\n');
+
+  const html = fs.readFileSync(path.join(DOCS, 'tools/brands/index.html'), 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://design.azi36.com/tools/brands/' });
+  const w = dom.window;
+  const errors = [];
+  let asked = null;
+  w.addEventListener('error', (e) => errors.push(e.message));
+  w.fetch = (url) => { asked = url; return Promise.resolve({ ok: true, text: () => Promise.resolve(FAKE) }); };
+  for (const f of ['tools/contrast/color.js', 'tools/brands/data.js', 'tools/brands/app.js']) w.eval(fs.readFileSync(path.join(DOCS, f), 'utf8'));
+  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+
+  const $ = (s) => w.document.querySelector(s);
+  const $$ = (s) => Array.from(w.document.querySelectorAll(s));
+
+  ok('弹窗默认是关着的', $('#srcModal').hidden);
+
+  const link = $('a[data-src]');
+  ok('「看源文件」仍然是个真链接，href 指着出处', link && link.getAttribute('href') === first.source, link && link.getAttribute('href'));
+
+  // Ctrl+点：交回浏览器，弹窗不该开
+  link.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+  ok('Ctrl+点不接管，仍然走原来的新标签', $('#srcModal').hidden);
+
+  const plain = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+  link.dispatchEvent(plain);
+  ok('普通左键被接管（阻止了跳转）', plain.defaultPrevented);
+  ok('弹窗开了', !$('#srcModal').hidden);
+  ok('标题和路径都填上了', $('#srcTitle').textContent.includes(first.name) && $('#srcPath').textContent === first.source);
+  ok('确实去取了那个文件', asked === first.source, asked);
+
+  await new Promise((r) => setTimeout(r, 0));
+
+  const rows = $$('#srcBody .cl');
+  const hits = $$('#srcBody .cl.hit');
+  ok('渲染出了代码行', rows.length > 0, String(rows.length));
+  ok('命中一行（大写写法也算）', hits.length === 1, String(hits.length));
+  ok('命中的是第 3 行', hits[0] && hits[0].querySelector('.cl-n').textContent === '3', hits[0] && hits[0].querySelector('.cl-n').textContent);
+  ok('命中行尾摆了真实色块', hits[0] && hits[0].querySelector('.cl-dot').title === first.primary, hits[0] && hits[0].querySelector('.cl-dot').title);
+  ok('统计写了总行数和命中数', /共 8 行，命中 1 行/.test($('#srcStat').textContent), $('#srcStat').textContent);
+
+  // 默认只展开命中那一段：命中第 3 行，前后各 3 行就是 1..6，尾部两行折起来
+  ok('默认没铺全文，尾部两行折起来了',
+     rows.length === 6 && $$('#srcBody .cl-gap').length === 1 && /中间 2 行/.test($('#srcBody .cl-gap').textContent),
+     rows.length + ' 行 / ' + ($('#srcBody .cl-gap') || {}).textContent);
+  $('#srcAll').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok('点「看完整文件」铺开全部 8 行', $$('#srcBody .cl').length === 8, String($$('#srcBody .cl').length));
+
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  ok('ESC 关掉弹窗', $('#srcModal').hidden);
+  ok('关掉后页面滚动恢复', w.document.documentElement.style.overflow === '');
+  ok('全程没抛错', errors.length === 0, errors.join(' | '));
+}
+
+/* Semi 的源文件整份写成 `--semi-blue-5: 0,100,250;`，只认 hex 会一行都对不上。
+   这一条盯着 r,g,b 那种写法也得认，顺便盯着数字边界别放宽。 */
+{
+  const semi = DATA.filter((d) => d.id === 'semi')[0] || DATA[0];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(semi.primary.slice(i, i + 2), 16));
+  const FAKE = [
+    '  --semi-blue-5: ' + r + ',' + g + ',' + b + ';',
+    '  --fake-longer: 1' + r + ',' + g + ',' + b + '0;',
+  ].join('\n');
+
+  const html = fs.readFileSync(path.join(DOCS, 'tools/brands/index.html'), 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://design.azi36.com/tools/brands/' });
+  const w = dom.window;
+  w.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve(FAKE) });
+  for (const f of ['tools/contrast/color.js', 'tools/brands/data.js', 'tools/brands/app.js']) w.eval(fs.readFileSync(path.join(DOCS, f), 'utf8'));
+  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+  const card = Array.from(w.document.querySelectorAll('a[data-src]')).filter((a) => a.dataset.src === semi.id)[0];
+  card.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  await new Promise((r2) => setTimeout(r2, 0));
+  const hits = Array.from(w.document.querySelectorAll('#srcBody .cl.hit'));
+  ok(`${semi.name}：r,g,b 那种写法也算命中`, hits.length === 1, String(hits.length));
+  ok('数字两头卡住了，长数字不算', hits.length === 1 && hits[0].querySelector('.cl-n').textContent === '1');
+}
+
+/* 取不到文件时不能白屏，得给一条能自己去核的路 */
+{
+  const html = fs.readFileSync(path.join(DOCS, 'tools/brands/index.html'), 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://design.azi36.com/tools/brands/' });
+  const w = dom.window;
+  w.fetch = () => Promise.resolve({ ok: false, status: 429 });
+  for (const f of ['tools/contrast/color.js', 'tools/brands/data.js', 'tools/brands/app.js']) w.eval(fs.readFileSync(path.join(DOCS, f), 'utf8'));
+  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+  w.document.querySelector('a[data-src]').dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  await new Promise((r) => setTimeout(r, 0));
+  const msg = w.document.querySelector('#srcBody .srcm-msg');
+  ok('上游 429 时说明了原因', !!msg && /429/.test(msg.textContent), msg && msg.textContent.slice(0, 40));
+  ok('并且留了直接打开原文件的链接', !!msg && msg.querySelector('a').href === DATA[0].source);
 }
 
 /* ---------- 工作台要接得住 ?c= ---------- */

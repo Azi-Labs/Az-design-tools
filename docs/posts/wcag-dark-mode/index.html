@@ -21,7 +21,7 @@
   <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
   <link rel="stylesheet" href="../../assets/style.css?v=2">
   <link rel="stylesheet" href="../../assets/brand.css?v=1">
-  <link rel="stylesheet" href="../../assets/post.css?v=1">
+  <link rel="stylesheet" href="../../assets/post.css?v=2">
   <script src="../../assets/site.js?v=1" defer></script>
   <link rel="icon" href="../../assets/favicon.svg">
 </head>
@@ -45,7 +45,7 @@
         <a href="../../tools/contrast/">配色</a>
         <a href="../../tools/brands/">色板</a>
         <a href="../../tools/cjk-type/">排版</a>
-        <a href="../../posts/" class="active">文章</a>
+        <a href="../../posts/" class="active">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -59,7 +59,10 @@
 
   <main class="container">
 
-    <article>
+    <article class="post-layout">
+
+      <div class="post-main">
+
       <div class="post-head">
         <p class="post-kicker">对比度 · 深色模式</p>
         <h1>为什么 WCAG 的对比度公式<br>在深色模式下不准</h1>
@@ -326,6 +329,25 @@ S = (Ybg^0.65 - Ytxt^0.62) × 1.14</code></pre>
           <span>把这篇讲的东西直接用上：浅深双查、双口径、导出成对的 CSS 变量。</span>
         </a>
       </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head">
+            <span class="pa-title">本文目录</span>
+            <span class="pa-prog" data-progress>0%</span>
+          </div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../../tools/contrast/">配色工作台<span>拿自己的色跑一遍：浅深双查，两个口径一起给</span></a>
+          <a class="pa-link" href="../../tools/brands/">中国设计体系色板<span>八套主色，当场算好该配白字还是黑字</span></a>
+          <a class="pa-link" href="../cjk-contrast/">另一篇：汉字比拉丁字母更需要对比度<span>同样的对比度，中文先糊</span></a>
+        </div>
+      </aside>
+
     </article>
 
   </main>
@@ -360,6 +382,6 @@ S = (Ybg^0.65 - Ytxt^0.62) × 1.14</code></pre>
   </footer>
 
   <script src="../../tools/contrast/color.js?v=3"></script>
-  <script src="../../assets/post.js?v=1"></script>
+  <script src="../../assets/post.js?v=2"></script>
 </body>
 </html>

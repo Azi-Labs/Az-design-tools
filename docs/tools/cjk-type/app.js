@@ -180,6 +180,37 @@
     return el('span', 'badge ' + level, text);
   }
 
+  /* 两块体检的计数攒在这儿：CSS 参数一份、标点一份。
+     页面顶上那句总结要把两边合起来说，不然「这一页到底查出几个问题」
+     得用户自己把两处加起来。 */
+  const TALLY = { css: { fail: 0, warn: 0, pass: 0 }, text: { han: 0, issues: 0 } };
+
+  function tabCount(node, text, level) {
+    if (!node) return;
+    node.textContent = text;
+    node.className = level;
+  }
+
+  function updateTally() {
+    const c = TALLY.css;
+    const t = TALLY.text;
+
+    tabCount($('#tabCssN'),
+      c.fail ? c.fail + ' 要改' : (c.warn ? c.warn + ' 可改' : '全过'),
+      c.fail ? 'fail' : (c.warn ? 'warn' : 'pass'));
+    tabCount($('#tabTextN'),
+      !t.han ? '未查' : (t.issues ? t.issues + ' 类' : '全过'),
+      !t.han ? '' : (t.issues ? 'fail' : 'pass'));
+
+    const lead = $('#repLead');
+    if (!lead) return;
+    const cssPart = c.fail ? `CSS 参数有 ${c.fail} 处要改`
+      : (c.warn ? `CSS 参数没有硬伤，${c.warn} 处可以更好` : 'CSS 参数全过');
+    const textPart = !t.han ? '标点还没查，切到另一栏粘一段中文进来'
+      : (t.issues ? `标点有 ${t.issues} 类问题` : '标点全过');
+    lead.textContent = cssPart + '；' + textPart + '。';
+  }
+
   function renderReport() {
     const res = T.checkCss(state);
     const host = $('#report');
@@ -187,6 +218,7 @@
 
     const n = { fail: 0, warn: 0, pass: 0 };
     res.forEach((r) => { n[r.level]++; });
+    TALLY.css = n;
     const sum = $('#sum');
     sum.textContent = '';
     if (n.fail) sum.appendChild(badge(n.fail + ' 处要改', 'fail'));
@@ -203,6 +235,8 @@
       if (r.fix && r.level !== 'pass') item.appendChild(el('pre', 'ty-fix', r.fix));
       host.appendChild(item);
     }
+
+    updateTally();
   }
 
   /* ---------- 标点 ---------- */
@@ -211,6 +245,14 @@
     const res = T.checkText($('#textIn').value);
     const host = $('#textOut');
     host.textContent = '';
+    // ⚠ 空输入时 checkText 返回的是个空数组，不是带 issues 的对象，
+    // 直接读 .issues.length 会当场抛错。这两个默认值不能省。
+    TALLY.text = {
+      han: res.hanCount || 0,
+      // 中英文之间没空格那条只报数不判对错，所以不算进「问题类数」里
+      issues: res.issues ? res.issues.length : 0,
+    };
+    updateTally();
     if (!res.hanCount) {
       host.appendChild(el('p', 'wb-note', '粘一段中文进来，这里会列出标点上的问题。'));
       return;
@@ -320,12 +362,34 @@
     }
     renderPreview();
     renderReport();
-    $('#cssOut').textContent = buildCss();
+    const css = buildCss();
+    $('#cssOut').textContent = css;
+    // 代码框限了高，行数就得写出来，不然看不出这一份是长还是短
+    if ($('#cssLines')) $('#cssLines').textContent = '共 ' + css.split('\n').length + ' 行';
+  }
+
+  /* 报告分两栏切着看。切换只动 hidden 和 aria-selected，
+     两栏的内容一直都是最新的（各自的 render 一直在跑），
+     所以切过去不用等重算，顶上那句总结也永远是两边合起来的。 */
+  function initTabs() {
+    const tabs = Array.from(document.querySelectorAll('.ty-tab'));
+    if (!tabs.length) return;
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        tabs.forEach((other) => {
+          const on = other === t;
+          other.setAttribute('aria-selected', String(on));
+          const pane = document.getElementById(other.dataset.pane);
+          if (pane) pane.hidden = !on;
+        });
+      });
+    });
   }
 
   function init() {
     buildCtrls();
     syncCtrls();
+    initTabs();
     $('#textIn').value = SAMPLE_TEXT;
     $('#textIn').addEventListener('input', renderText);
     $('#copyCss').addEventListener('click', () => {

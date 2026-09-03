@@ -30,10 +30,37 @@
     .pg-head p { color: var(--text-2); line-height: 1.85; margin: 0 0 10px; }
     .pg-sum { font-size: 13px; color: var(--text-3); }
 
+    /* —— 快速跳转 ——
+       八套卡片一屏放不下，进来就是一大排，想找某一家得自己往下翻。
+       这一条吸在导航底下，点谁跳谁，滚到哪一家就高亮哪一家。
+       名字前面摆的是那一家的主色，不看字也能认出来。 */
+    .bnav {
+      position: sticky; top: 60px; z-index: 40;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 8px 12px; margin: 0 0 20px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--header-bg); backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+    }
+    @media (max-width: 760px) {
+      .bnav { flex-wrap: nowrap; overflow-x: auto; border-radius: var(--radius); }
+    }
+    .bnav-lbl { font-size: 12px; color: var(--text-3); padding: 0 4px; white-space: nowrap; }
+    .bnav a {
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      padding: 5px 12px 5px 9px; border-radius: 999px; text-decoration: none;
+      font-size: 12.5px; color: var(--text-2); border: 1px solid transparent;
+      transition: color .16s var(--ease), border-color .16s var(--ease), background .16s var(--ease);
+    }
+    .bnav a:hover { color: var(--text); border-color: var(--border); }
+    .bnav a.on { color: var(--brand); border-color: var(--brand); background: var(--brand-light); }
+    .bnav i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+
     .bcard {
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       background: var(--bg); box-shadow: var(--shadow-card);
       padding: 24px; margin-bottom: 18px;
+      scroll-margin-top: 122px;   /* 跳过来时避开吸顶导航和上面那条跳转栏 */
     }
     .bc-head { margin-bottom: 18px; }
     .bc-title { display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap; margin-bottom: 7px; }
@@ -99,6 +126,81 @@
 
     .bc-checked { font-size: 11.5px; color: var(--text-3); margin: 20px 0 0; }
 
+    /* —— 源文件查看器 ——
+       以前点「看源文件」是跳去一屏没有高亮的纯文本，用的人还得自己找那一行。
+       现在在页内弹出，默认只展开命中色值的那几段。 */
+    .srcm {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 24px 18px;
+    }
+    .srcm[hidden] { display: none; }
+    .srcm-back { position: absolute; inset: 0; background: rgba(10, 12, 18, .5); }
+    .srcm-panel {
+      position: relative; width: min(900px, 100%); max-height: 100%;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+      animation: srcm-in .18s var(--ease);
+    }
+    @keyframes srcm-in { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+    @media (prefers-reduced-motion: reduce) { .srcm-panel { animation: none; } }
+
+    .srcm-head {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 18px 13px; border-bottom: 1px solid var(--border-light);
+    }
+    .srcm-head h2 { font-size: 15px; margin: 0 0 5px; letter-spacing: -.01em; }
+    .srcm-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; color: var(--text-3); margin: 0; word-break: break-all;
+    }
+    .srcm-x {
+      flex: none; width: 30px; height: 30px; margin-left: auto;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--text-2); cursor: pointer; font-size: 14px; line-height: 1;
+      transition: border-color .18s var(--ease), color .18s var(--ease);
+    }
+    .srcm-x:hover { border-color: var(--brand); color: var(--brand); }
+
+    .srcm-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 11px 18px; background: var(--bg-soft); border-bottom: 1px solid var(--border-light);
+    }
+    .srcm-stat { font-size: 12.5px; color: var(--text-3); }
+    .srcm-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .srcm-tools .bc-btn { padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+    .srcm-tools .bc-btn[disabled] { opacity: .5; cursor: default; border-color: var(--border); color: var(--text-3); }
+
+    /* 定位上下文放在这儿，滚到第一处命中时算的是相对滚动区的位置 */
+    .srcm-body { position: relative; overflow: auto; flex: 1 1 auto; min-height: 120px; padding: 12px 0; }
+    .srcm-code {
+      min-width: max-content;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.7;
+    }
+    .cl { display: flex; align-items: center; gap: 14px; padding: 0 18px; }
+    .cl-n { flex: none; width: 3.6em; text-align: right; color: var(--text-3); user-select: none; }
+    .cl-t { white-space: pre; color: var(--text-2); }
+    .cl.hit { background: var(--brand-light); }
+    .cl.hit .cl-t { color: var(--text); }
+    .cl.hit .cl-n { color: var(--brand); }
+    .cl-dot {
+      flex: none; width: 13px; height: 13px; border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, .18); margin-left: 2px;
+    }
+    .cl-gap {
+      display: block; width: 100%; text-align: left; padding: 5px 18px 5px calc(18px + 3.6em + 14px);
+      border: 0; background: none; cursor: pointer; font: inherit;
+      font-size: 12px; color: var(--text-3);
+    }
+    .cl-gap:hover { color: var(--brand); }
+    .srcm-msg { padding: 26px 20px; font-size: 13.5px; color: var(--text-2); line-height: 1.85; }
+    .srcm-msg a { color: var(--brand); }
+    .srcm-foot {
+      padding: 11px 18px; margin: 0; border-top: 1px solid var(--border-light);
+      font-size: 11.5px; color: var(--text-3); line-height: 1.7;
+    }
+
     .scope {
       border-left: 2px solid var(--border); padding-left: 22px; max-width: 68ch;
     }
@@ -132,7 +234,7 @@
         <a href="../../tools/contrast/">配色</a>
         <a href="../../tools/brands/" class="active">色板</a>
         <a href="../../tools/cjk-type/">排版</a>
-        <a href="../../posts/">文章</a>
+        <a href="../../posts/">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -157,7 +259,10 @@
       <p class="pg-sum" id="finding"></p>
     </section>
 
-    <section id="list"></section>
+    <section>
+      <nav class="bnav" id="bnav" aria-label="按设计体系跳转"></nav>
+      <div id="list"></div>
+    </section>
 
     <section>
       <h2 style="font-size:19px;margin:0 0 16px;letter-spacing:-.01em">收录标准，以及为什么没有淘宝橙</h2>
@@ -215,8 +320,32 @@
     </div>
   </footer>
 
+  <!-- 源文件查看器：点「看源文件」在页内打开，按住 Ctrl 点还是跳原文件 -->
+  <div class="srcm" id="srcModal" hidden>
+    <div class="srcm-back" data-close></div>
+    <div class="srcm-panel" role="dialog" aria-modal="true" aria-labelledby="srcTitle">
+      <div class="srcm-head">
+        <div>
+          <h2 id="srcTitle"></h2>
+          <p class="srcm-path" id="srcPath"></p>
+        </div>
+        <button class="srcm-x" type="button" data-close aria-label="关闭">✕</button>
+      </div>
+      <div class="srcm-bar">
+        <span class="srcm-stat" id="srcStat">正在取文件…</span>
+        <div class="srcm-tools">
+          <button class="bc-btn" type="button" id="srcAll">看完整文件</button>
+          <button class="bc-btn" type="button" id="srcCopy">复制全文</button>
+          <a class="bc-btn" id="srcOpen" target="_blank" rel="noopener">原文件 ↗</a>
+        </div>
+      </div>
+      <div class="srcm-body" id="srcBody"></div>
+      <p class="srcm-foot" id="srcFoot">文件是从上游仓库现取的，不经过本站；带底色的那几行就是这张卡上色值的出处。</p>
+    </div>
+  </div>
+
   <script src="../contrast/color.js?v=3"></script>
   <script src="data.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

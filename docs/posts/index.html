@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>文章 · Az-design</title>
+  <title>专栏 · Az-design</title>
   <meta name="description" content="Az-design 的设计文章：对比度、深色模式、中文排版。讲清楚为什么这么做，而不只是怎么做。">
   <link rel="canonical" href="https://design.azi36.com/posts/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Az-design">
-  <meta property="og:title" content="文章 · Az-design">
+  <meta property="og:title" content="专栏 · Az-design">
   <meta property="og:description" content="讲清楚为什么，而不只是怎么做。">
   <meta property="og:url" content="https://design.azi36.com/posts/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
@@ -29,19 +29,32 @@
     .pg-head h1 { font-size: clamp(27px, 4vw, 38px); margin: 0 0 12px; letter-spacing: -.02em; }
     .pg-head p { color: var(--text-2); line-height: 1.85; margin: 0; }
 
-    .p-list { display: grid; gap: 16px; max-width: 46rem; }
+    /* 列表原来是一列窄卡片靠左站着，右边空掉半页。
+       文章条目不是正文，不必守正文那个行宽，铺满容器排成一行三张就行。
+       卡片用 flex：摘要长短不一，靠它吃掉高度差，日期那行才会一律贴底对齐。 */
+    .p-list {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    }
     .p-item {
-      display: block; padding: 24px 26px;
+      display: flex; flex-direction: column; padding: 22px 24px;
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       background: var(--bg); box-shadow: var(--shadow-card);
       text-decoration: none; color: inherit;
       transition: transform .2s var(--ease), border-color .2s var(--ease);
     }
-    .p-item:hover { transform: translateY(-2px); border-color: var(--brand); }
+    a.p-item:hover { transform: translateY(-2px); border-color: var(--brand); }
     .p-kicker { font-size: 12px; letter-spacing: .07em; color: var(--brand); margin: 0 0 10px; }
-    .p-item h2 { font-size: 20px; margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.35; }
-    .p-item p { color: var(--text-2); font-size: 14.5px; line-height: 1.8; margin: 0 0 14px; }
-    .p-meta { font-size: 12.5px; color: var(--text-3); display: flex; gap: 14px; flex-wrap: wrap; }
+    .p-item h2 { font-size: 19px; margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.4; }
+    .p-sum { color: var(--text-2); font-size: 14px; line-height: 1.8; margin: 0 0 16px; flex: 1 1 auto; }
+    .p-meta { font-size: 12.5px; color: var(--text-3); display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* 在写的那篇也占一格：说了在写什么，就得看得见它排在哪儿 */
+    .p-item.draft {
+      border-style: dashed; box-shadow: none; background: none; cursor: default;
+    }
+    .p-item.draft .p-kicker { color: var(--text-3); }
+    .p-item.draft h2 { color: var(--text-2); }
   </style>
 </head>
 <body>
@@ -64,7 +77,7 @@
         <a href="../tools/contrast/">配色</a>
         <a href="../tools/brands/">色板</a>
         <a href="../tools/cjk-type/">排版</a>
-        <a href="../posts/" class="active">文章</a>
+        <a href="../posts/" class="active">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -79,7 +92,7 @@
   <main class="container">
 
     <section class="pg-head">
-      <h1>文章</h1>
+      <h1>专栏</h1>
       <p>能算的地方给数，不能算的地方讲清楚是外推还是规范。每篇里的演示都跑在跟工具同一套引擎上。</p>
     </section>
 
@@ -89,24 +102,34 @@
         <a class="p-item" href="wcag-dark-mode/">
           <p class="p-kicker">对比度 · 深色模式</p>
           <h2>为什么 WCAG 的对比度公式在深色模式下不准</h2>
-          <p>
+          <p class="p-sum">
             同样 4.49:1，深字压白底 APCA 给 Lc 71，浅字压黑底只有 Lc 29，差了整整三档。
-            公式是对称的，人眼不是。这篇拆开讲那个 0.05 常数干了什么、光渗为什么只坑深色模式，
+            公式是对称的，人眼不是。这篇拆开讲那个 0.05 常数干了什么，
             并拿一套真实的深色板算了一遍。
           </p>
-          <p class="p-meta"><span>2026-08-22</span><span>约 9 分钟</span><span>带可拖动的演示</span></p>
+          <p class="p-meta"><span>2026-08-22</span><span>约 9 分钟</span><span>可拖动的演示</span></p>
         </a>
 
         <a class="p-item" href="cjk-contrast/">
           <p class="p-kicker">对比度 · 中文排版</p>
           <h2>汉字比拉丁字母更需要对比度</h2>
-          <p>
+          <p class="p-sum">
             笔画更密、单笔更细、渲染损失更大，三件事叠在一起，
             让拿拉丁字母做出来的可读性结论对中文并不成立。
             这篇给出该往上提多少，也说清楚哪部分是外推、不是标准。
           </p>
-          <p class="p-meta"><span>2026-08-22</span><span>约 8 分钟</span><span>带可拖动的演示</span></p>
+          <p class="p-meta"><span>2026-08-22</span><span>约 8 分钟</span><span>可拖动的演示</span></p>
         </a>
+
+        <div class="p-item draft">
+          <p class="p-kicker">在写</p>
+          <h2>反撞衫那套方法是怎么来的</h2>
+          <p class="p-sum">
+            判的是离那几个默认色号多远，不是你是不是蓝紫。
+            这篇会把分档、扣分和沿色相走到色差够为止那几步摊开写。
+          </p>
+          <p class="p-meta"><span>还没写完</span></p>
+        </div>
 
       </div>
     </section>

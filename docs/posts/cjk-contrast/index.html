@@ -21,7 +21,7 @@
   <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
   <link rel="stylesheet" href="../../assets/style.css?v=2">
   <link rel="stylesheet" href="../../assets/brand.css?v=1">
-  <link rel="stylesheet" href="../../assets/post.css?v=1">
+  <link rel="stylesheet" href="../../assets/post.css?v=2">
   <script src="../../assets/site.js?v=1" defer></script>
   <link rel="icon" href="../../assets/favicon.svg">
   <style>
@@ -60,7 +60,7 @@
         <a href="../../tools/contrast/">配色</a>
         <a href="../../tools/brands/">色板</a>
         <a href="../../tools/cjk-type/">排版</a>
-        <a href="../../posts/" class="active">文章</a>
+        <a href="../../posts/" class="active">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -74,7 +74,10 @@
 
   <main class="container">
 
-    <article>
+    <article class="post-layout">
+
+      <div class="post-main">
+
       <div class="post-head">
         <p class="post-kicker">对比度 · 中文排版</p>
         <h1>汉字比拉丁字母<br>更需要对比度</h1>
@@ -281,6 +284,25 @@
           <span>浅深双查、双口径、中文单独判档，导出成对的 CSS 变量。</span>
         </a>
       </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head">
+            <span class="pa-title">本文目录</span>
+            <span class="pa-prog" data-progress>0%</span>
+          </div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../../tools/cjk-type/">中文排版体检<span>把字号、行高、行宽、字体顺序一次查完</span></a>
+          <a class="pa-link" href="../../tools/contrast/">配色工作台<span>正文那一档可以按中文的口径收紧</span></a>
+          <a class="pa-link" href="../wcag-dark-mode/">另一篇：WCAG 的公式在深色模式下不准<span>公式是对称的，人眼不是</span></a>
+        </div>
+      </aside>
+
     </article>
 
   </main>
@@ -315,6 +337,6 @@
   </footer>
 
   <script src="../../tools/contrast/color.js?v=3"></script>
-  <script src="../../assets/post.js?v=1"></script>
+  <script src="../../assets/post.js?v=2"></script>
 </body>
 </html>

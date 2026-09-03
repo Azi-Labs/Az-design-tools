@@ -138,9 +138,30 @@ console.log('\nposts/cjk-contrast —— 同样对比度谁先糊');
 
 console.log('\n两篇共同');
 for (const rel of ['posts/wcag-dark-mode', 'posts/cjk-contrast']) {
-  const { $ } = load(rel);
+  const { $, $$ } = load(rel);
   ok(`${rel} 标注了外推边界（post-caveat）`, !!$('.post-caveat'));
   ok(`${rel} 文末有去处`, !!$('.post-next a'));
+
+  /* 右栏目录是从正文现扫的，不是手写的。手写那份迟早跟正文对不上，
+     所以这里对着正文里的标题逐条核，顺便确认锚点真能跳到东西上。 */
+  const heads = $$('.post-body h2, .post-body h3');
+  const items = $$('[data-toc] .pa-item');
+  ok(`${rel} 目录条数跟正文标题数一致`, items.length === heads.length && heads.length > 0,
+     `目录 ${items.length} / 标题 ${heads.length}`);
+  ok(`${rel} 目录文字跟标题逐条对得上`,
+     items.every((a, i) => a.textContent === heads[i].textContent),
+     items.map((a) => a.textContent).join(' | ').slice(0, 60));
+  ok(`${rel} 每个锚点都指到真实存在的标题`,
+     items.every((a) => {
+       const id = a.getAttribute('href').slice(1);
+       return id && !!$('#' + id);
+     }));
+  ok(`${rel} h3 缩进成子项`,
+     items.filter((a) => a.classList.contains('sub')).length
+       === heads.filter((h) => h.tagName === 'H3').length);
+  ok(`${rel} 高亮正好一项`, $$('[data-toc] .pa-item.on').length === 1);
+  ok(`${rel} 目录盒子生成后才露出来`, $('[data-toc]').parentNode.hidden === false);
+  ok(`${rel} 进度显示已经填上`, /^\d+%$/.test($('[data-progress]').textContent), $('[data-progress]').textContent);
 }
 
 console.log(`\n${fails === 0 ? '全部通过' : fails + ' 项不通过'}\n`);

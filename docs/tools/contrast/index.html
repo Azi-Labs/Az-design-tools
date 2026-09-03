@@ -109,6 +109,57 @@
     .wb-preset::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--pc, #ccc); }
     .wb-preset:hover { border-color: var(--brand); color: var(--text); }
 
+    /* —— 滚下去之后浮出来的主色小台 ——
+       这一页从上到下九块，改一次主色要滚回顶部，看一眼结果再滚回来。
+       所以取色区一滚出视口，就把它最要紧的几件（色块、色值、三根滑杆）
+       浮到右下角，两边绑同一个 state，改哪边都一样。
+       窄屏收成一条，摊开会挡住正文。 */
+    .wb-dock {
+      position: fixed; right: 18px; bottom: 18px; z-index: 90;
+      width: 250px; padding: 13px 14px;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--header-bg); backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-float);
+      display: grid; gap: 11px;
+      transition: opacity .22s var(--ease), transform .22s var(--ease);
+    }
+    .wb-dock.off { opacity: 0; transform: translateY(14px) scale(.98); pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .wb-dock { transition: none; } }
+
+    .wb-dock-top { display: flex; align-items: center; gap: 10px; }
+    .wb-dock-sw {
+      flex: none; width: 38px; height: 38px; border-radius: var(--radius);
+      border: 1px solid rgba(0, 0, 0, .1); cursor: pointer; padding: 0;
+    }
+    .wb-dock-id { min-width: 0; line-height: 1.35; }
+    .wb-dock-id b {
+      display: block; font-size: 13px; font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text); word-break: break-all;
+    }
+    .wb-dock-id span {
+      display: block; font-size: 10.5px; color: var(--text-3);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wb-dock-fold {
+      flex: none; margin-left: auto; width: 26px; height: 26px; padding: 0;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--text-2); cursor: pointer; font-size: 11px; line-height: 1;
+    }
+    .wb-dock-fold:hover { border-color: var(--brand); color: var(--brand); }
+    .wb-dock-fold[aria-expanded="false"] { transform: rotate(180deg); }
+    .wb-dock-body { display: grid; gap: 11px; }
+    .wb-dock-body[hidden] { display: none; }
+    .wb-dock .wb-hexrow input[type="color"] { width: 34px; height: 32px; }
+    .wb-dock .wb-hexrow input[type="text"] { height: 32px; font-size: 12.5px; padding: 0 9px; }
+    .wb-dock-sliders span { font-size: 11.5px; margin-bottom: 2px; }
+    .wb-dock-acts { display: flex; gap: 7px; }
+    .wb-dock-acts .wb-btn { height: 30px; padding: 0 10px; font-size: 12px; flex: 1; }
+    @media (max-width: 620px) {
+      .wb-dock { right: 12px; left: 12px; bottom: 12px; width: auto; }
+    }
+
     /* —— 色阶 —— */
     .wb-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; margin-top: 10px; }
     @media (max-width: 860px) { .wb-scale { grid-template-columns: repeat(4, 1fr); } }
@@ -188,16 +239,21 @@
     .pv-ghost { padding: 6px 14px; border-radius: var(--radius); font-size: 13.5px; border: 1px solid; }
     .pv-link { font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
 
-    /* —— 导出 —— */
+    /* —— 导出 ——
+       代码框限高，工具条排在它上面：最长的一份导出有两百多行，
+       不限高的话页面被撑得极长，而「复制」正好被推到最底下，
+       每次拿走都得先滚到底。限高之后按钮一直在手边。 */
     .wb-code {
       background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; overflow-x: auto; margin: 14px 0 12px;
+      padding: 16px; overflow: auto; margin: 12px 0 0;
+      max-height: 60vh; min-height: 180px; overscroll-behavior: contain;
     }
     .wb-code code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px; line-height: 1.75; color: var(--text-2); white-space: pre;
     }
-    .wb-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .wb-actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .wb-lines { font-size: 12px; color: var(--text-3); margin-left: 2px; }
 
     .wb-foot-note { color: var(--text-3); font-size: 12.5px; line-height: 1.8; margin: 14px 0 0; max-width: 76ch; }
     .wb-foot-note a { color: var(--text-2); }
@@ -278,7 +334,7 @@
         <a href="../../tools/contrast/" class="active">配色</a>
         <a href="../../tools/brands/">色板</a>
         <a href="../../tools/cjk-type/">排版</a>
-        <a href="../../posts/">文章</a>
+        <a href="../../posts/">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -425,11 +481,12 @@
       </p>
       <div class="wb-fmts" id="exportTabs" role="group" aria-label="导出格式"></div>
       <p class="wb-fmt-note" id="exportNote"></p>
-      <pre class="wb-code"><code id="css"></code></pre>
       <div class="wb-actions">
         <button class="wb-btn" id="copyCss" type="button">复制</button>
         <button class="wb-btn" id="reset" type="button">重新自动配一套</button>
+        <span class="wb-lines" id="cssLines"></span>
       </div>
+      <pre class="wb-code"><code id="css"></code></pre>
     </section>
 
   </main>
@@ -448,7 +505,7 @@
           <a href="../../">Az-design 首页</a>
           <a href="../brands/">中国设计体系色板</a>
           <a href="../cjk-type/">中文排版体检</a>
-          <a href="../../posts/">文章</a>
+          <a href="../../posts/">专栏</a>
         </div>
         <div class="footer-col">
           <a href="https://azi36.com">Azi36 主站</a>
@@ -463,9 +520,36 @@
     </div>
   </footer>
 
+  <!-- 浮动主色台：默认收着（hidden），脚本跑起来才接管显隐 -->
+  <div class="wb-dock off" id="dock" hidden role="group" aria-label="主色（浮动）">
+    <div class="wb-dock-top">
+      <button class="wb-dock-sw" id="dockSw" type="button" title="点一下复制"></button>
+      <div class="wb-dock-id">
+        <b id="dockVal">#016c73</b>
+        <span id="dockAlt"></span>
+      </div>
+      <button class="wb-dock-fold" id="dockFold" type="button" aria-expanded="true" aria-label="收起主色台">▾</button>
+    </div>
+    <div class="wb-dock-body" id="dockBody">
+      <div class="wb-hexrow">
+        <input type="color" id="dockPicker" aria-label="取色器">
+        <input type="text" id="dockHex" spellcheck="false" autocomplete="off" aria-label="色值">
+      </div>
+      <div class="wb-sliders wb-dock-sliders">
+        <label><span>色相 <b id="dhLabel"></b></span><input type="range" id="dH" min="0" max="360" step="0.5" aria-label="色相"></label>
+        <label><span>色度 <b id="dcLabel"></b></span><input type="range" id="dC" min="0" max="0.37" step="0.001" aria-label="色度"></label>
+        <label><span>明度 <b id="dlLabel"></b></span><input type="range" id="dL" min="0" max="1" step="0.001" aria-label="明度"></label>
+      </div>
+      <div class="wb-dock-acts">
+        <button class="wb-btn" id="dockRand" type="button">随机</button>
+        <button class="wb-btn" id="dockTop" type="button">回取色区</button>
+      </div>
+    </div>
+  </div>
+
   <script src="color.js?v=3"></script>
   <script src="palette.js?v=3"></script>
   <script src="export.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

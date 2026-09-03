@@ -192,6 +192,42 @@ console.log('\n页面在 jsdom 里真跑一遍');
   $('#textIn').dispatchEvent(new w.Event('input', { bubbles: true }));
   ok('换成写对的文本，问题清空', $$('#textOut .ty-item').length === 0);
   ok('  并且说了一句「标点没问题」', /标点没问题/.test($('#textOut').textContent));
+
+  /* 合成一份报告：两栏切着看，顶上那句总结要把两边合起来说。
+     这是这次改版的重点，光看得见不算数，得真切一次。 */
+  ok('默认停在 CSS 参数那一栏',
+     $('#tabCss').getAttribute('aria-selected') === 'true' && $('#paneCss').hidden === false
+     && $('#paneText').hidden === true);
+
+  $('#tabText').dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('切到标点栏：另一栏收起来', $('#paneText').hidden === false && $('#paneCss').hidden === true);
+  ok('  aria-selected 跟着换', $('#tabText').getAttribute('aria-selected') === 'true'
+     && $('#tabCss').getAttribute('aria-selected') === 'false');
+  $('#tabCss').dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('切得回来', $('#paneCss').hidden === false && $('#paneText').hidden === true);
+
+  // 标签上的计数要跟各自栏里的条目对得上
+  const nFail = $$('#report .ty-item.fail').length;
+  ok(`CSS 那格的计数跟报告里的 fail 数一致（${nFail}）`,
+     nFail ? $('#tabCssN').textContent === nFail + ' 要改' : /全过|可改/.test($('#tabCssN').textContent),
+     $('#tabCssN').textContent);
+  ok('标点全过时那一格写「全过」', $('#tabTextN').textContent === '全过', $('#tabTextN').textContent);
+
+  // 顶上那句总结把两边合起来
+  const lead = $('#repLead').textContent;
+  ok('总结一句话里两边都提到了', /CSS 参数/.test(lead) && /标点/.test(lead), lead);
+
+  // 没粘中文的时候，标点那边要说清「还没查」，不能装作全过
+  $('#textIn').value = '';
+  $('#textIn').dispatchEvent(new w.Event('input', { bubbles: true }));
+  ok('清空文本框：标点那格写「未查」，总结也照说',
+     $('#tabTextN').textContent === '未查' && /还没查/.test($('#repLead').textContent),
+     $('#tabTextN').textContent + ' / ' + $('#repLead').textContent);
+
+  ok('导出那一栏的行数写出来了', /^共 \d+ 行$/.test($('#cssLines').textContent), $('#cssLines').textContent);
+  ok('  行数跟代码框里的对得上',
+     $('#cssLines').textContent === '共 ' + $('#cssOut').textContent.split('\n').length + ' 行');
+  ok('  样式里给代码框限了高', /\.ty-css\s*\{[^}]*max-height/.test(html));
 }
 
 /* ---------- 写死在页面上的数 ----------

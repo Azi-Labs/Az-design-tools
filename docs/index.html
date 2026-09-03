@@ -127,7 +127,7 @@
         <a href="tools/contrast/">配色</a>
         <a href="tools/brands/">色板</a>
         <a href="tools/cjk-type/">排版</a>
-        <a href="posts/">文章</a>
+        <a href="posts/">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -168,6 +168,7 @@
             <li>浅色深色两套<strong>同时</strong>校，WCAG 2.1 和 APCA 两个数一起给</li>
             <li>顺手量一下你离 Tailwind / shadcn 那几个默认色号有多远。判的是<strong>撞不撞色号</strong>，不是你是不是蓝紫；留在这一带、把色调成自己的，一样算过</li>
             <li>九种导出：CSS、Tailwind v3/v4、shadcn/ui、Element Plus、Ant、SCSS、Design Tokens，<strong>外加一段能直接粘给 AI 的约束</strong></li>
+            <li>页面往下翻，主色台会跟着浮出来：色值、三根滑杆都在手边，改一下立刻看到下面每一块的变化，不用滚回顶上</li>
           </ul>
           <span class="tc-go">打开工作台 <span>→</span></span>
         </div>
@@ -194,6 +195,7 @@
           <ul class="tc-points">
             <li>Ant Design、TDesign、WeUI、Arco、Semi、Element Plus、NutUI、Vant 共 8 套</li>
             <li>色值不是抄的，是脚本从各家源文件里直接解析的，<strong>每条都能点到出处</strong></li>
+            <li>点「看源文件」就在页内翻开那份文件，<strong>直接停在写着这个色值的那一行</strong>，不用跳出去自己搜</li>
             <li>顺手算好这个色上该放白字还是黑字，够不够正文级一目了然</li>
             <li><strong>八套里有五套，主色配白字达不到 WCAG AA</strong>。数字就在那儿，自己看</li>
           </ul>
@@ -224,7 +226,8 @@
             <li>汉字要把格子填满，字面约占 <strong>0.86</strong>。同样 1.5 的行高，实际留白从 0.98em 掉到 0.64em</li>
             <li>所以中文该给 <strong>1.84</strong>。这个数是算出来的，正好落在中文排版一贯的经验区间里</li>
             <li>每行字数、字体栈顺序、字重、标点挤压一并查</li>
-            <li>顺带查标点：省略号写成三个句点、破折号写成一个短横，AI 生成的中文里几乎必现</li>
+            <li>标点也一起查：省略号写成三个句点、破折号写成一个短横，AI 生成的中文里几乎必现</li>
+            <li>参数和标点合成<strong>一份报告</strong>，切着看，顶上一句话就说清这一版一共几处要改</li>
           </ul>
           <span class="tc-go">去体检 <span>→</span></span>
         </div>
@@ -242,7 +245,7 @@
 
     <section>
       <div class="sec-title">
-        <h2>文章</h2>
+        <h2>专栏</h2>
         <span>讲清楚为什么，而不只是怎么做</span>
       </div>
       <p class="sec-lead">能算的地方给数，不能算的地方讲清楚是外推还是规范。每篇里的演示都跑在跟工具同一套引擎上。</p>
@@ -259,7 +262,7 @@
         </a>
         <a class="plan-item plan-link" href="posts/">
           <span class="plan-tag">全部</span>
-          <h4>文章列表</h4>
+          <h4>全部专栏</h4>
           <p>还在写：反撞衫那套方法怎么来的、状态色和语义色该怎么从主色推。</p>
         </a>
       </div>
@@ -315,7 +318,7 @@
         <div class="footer-col">
           <a href="tools/contrast/">配色工作台</a>
           <a href="tools/cjk-type/">中文排版体检</a>
-          <a href="posts/">文章</a>
+          <a href="posts/">专栏</a>
         </div>
         <div class="footer-col">
           <a href="https://azi36.com">Azi36 主站</a>

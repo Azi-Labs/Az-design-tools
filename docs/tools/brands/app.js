@@ -81,6 +81,7 @@
 
     DATA.forEach((d) => {
       const card = el('article', 'bcard');
+      card.id = 'b-' + d.id;
 
       // —— 头 ——
       const head = el('div', 'bc-head');
@@ -115,10 +116,14 @@
       const go = el('a', 'bc-btn primary', '拿去配色工作台');
       go.href = '../contrast/?c=' + d.primary.slice(1);
       acts.appendChild(go);
+      // 仍然是个真链接：中键、Ctrl+点、右键复制地址都照旧，
+      // 只有普通左键被接管，改成在页内弹出（见下面的源文件查看器）。
       const src = el('a', 'bc-btn', '看源文件');
       src.href = d.source;
       src.target = '_blank';
       src.rel = 'noopener';
+      src.dataset.src = d.id;
+      src.title = '在页内看，并高亮出这几个色值所在的行';
       acts.appendChild(src);
       const site = el('a', 'bc-btn', '官网');
       site.href = d.site;
@@ -168,6 +173,53 @@
       ? `顺带一提：${DATA.length} 套里有 ${notOk.length} 套（${notOk.map((d) => d.name).join('、')}）的主色，`
         + '按正文级标准配字都还差一点 —— 按钮上那行小字如果是常规字重，是过不了 WCAG AA 的。'
       : '这批主色配字全部达到正文级标准。';
+
+    renderNav();
+  }
+
+  /* ---------- 快速跳转 ----------
+     一进来八张卡糊在一起，想找某一家只能自己翻。这一条按 data.js 的顺序生成，
+     加了新条目自动多一格，不用回来改。
+
+     高亮判定跟文章页目录同一套：取"最后一张已经滚过顶线的卡"，
+     不是"哪张卡在视野里"。一张卡比一屏高的时候视野里可能一张完整的都没有，
+     按后者判会整段丢掉高亮。 */
+
+  function renderNav() {
+    const nav = document.getElementById('bnav');
+    if (!nav) return;
+    nav.textContent = '';
+    nav.appendChild(el('span', 'bnav-lbl', '跳到'));
+
+    const links = DATA.map((d) => {
+      const a = el('a');
+      a.href = '#b-' + d.id;
+      const dot = el('i');
+      dot.style.background = d.primary;
+      a.appendChild(dot);
+      a.appendChild(document.createTextNode(d.name));
+      nav.appendChild(a);
+      return a;
+    });
+
+    const cards = DATA.map((d) => document.getElementById('b-' + d.id));
+
+    function update() {
+      let idx = -1;
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i] && cards[i].getBoundingClientRect().top <= 130) idx = i;
+      }
+      links.forEach((a, i) => a.classList.toggle('on', i === idx));
+    }
+
+    let waiting = false;
+    window.addEventListener('scroll', () => {
+      if (waiting) return;
+      waiting = true;
+      const raf = window.requestAnimationFrame || ((f) => setTimeout(f, 16));
+      raf(() => { waiting = false; update(); });
+    }, { passive: true });
+    update();
   }
 
   function fact(k, v) {
@@ -177,10 +229,213 @@
     return d;
   }
 
+  /* ============================================
+     源文件查看器
+
+     这一页的立场是「每条都能点到出处」，可原来的做法是把人踢去一个新标签，
+     那边是几千行没有高亮的纯文本，用的人还得自己搜那一行色值，看完再点回来。
+     出处是给人核对的，核对的动作就该留在这一页里。
+
+     所以默认不铺全文，只展开命中色值的那几段（前后各留 3 行），
+     命中行加底色并在行尾摆一个真实色块 —— 「哪一行是它」不用再自己找。
+     全文随时能展开，原文件链接也一直在，页面只是省掉了「自己搜一遍」这一步。
+
+     文件是浏览器直接从上游取的，本站不转发；取不到就退回原来的做法。
+     ============================================ */
+
+  const SRC_CTX = 3;          // 命中行前后各留几行
+  const SRC_MAX = 4000;       // 全文最多铺多少行，再多浏览器会卡
+  const srcCache = new Map(); // 同一个文件在一次会话里只取一次
+
+  const M = {
+    root: document.getElementById('srcModal'),
+    title: document.getElementById('srcTitle'),
+    path: document.getElementById('srcPath'),
+    stat: document.getElementById('srcStat'),
+    body: document.getElementById('srcBody'),
+    all: document.getElementById('srcAll'),
+    copy: document.getElementById('srcCopy'),
+    open: document.getElementById('srcOpen'),
+  };
+  const hasModal = Object.keys(M).every((k) => M[k]);
+
+  let cur = null;      // 当前这张卡的数据
+  let curText = '';    // 当前文件全文
+  let showAll = false; // 是不是铺了全文
+  let lastFocus = null;
+
+  /* 这张卡声称的所有色值：主色、色阶、语义色。
+
+     命中判定不能只找 hex：Semi 的源文件整份写成 `--semi-blue-5: 0,100,250;`，
+     只认 hex 的话这一家会一行都对不上，页面只好摊开全文说「没找到」，
+     可色值分明就在那儿。所以每个色再配一条 r,g,b 的正则，
+     两头都卡住数字边界，免得 1234,245,2550 这种也算数。 */
+  function probesOf(d) {
+    const list = [d.primary];
+    if (d.ramp) list.push.apply(list, d.ramp);
+    if (d.semantic) list.push.apply(list, Object.keys(d.semantic).map((k) => d.semantic[k]));
+    return Array.from(new Set(list.map((h) => h.toLowerCase()))).map((hex) => {
+      const rgb = C.parseHex(hex);
+      return {
+        hex: hex,
+        re: new RegExp('(?:^|[^\\d.])' + rgb[0] + '\\s*,\\s*' + rgb[1] + '\\s*,\\s*' + rgb[2] + '(?![\\d.])'),
+      };
+    });
+  }
+
+  function codeLine(n, text, hex) {
+    const row = el('div', 'cl' + (hex ? ' hit' : ''));
+    row.appendChild(el('span', 'cl-n', String(n)));
+    row.appendChild(el('span', 'cl-t', text));
+    if (hex) {
+      const dot = el('span', 'cl-dot');
+      dot.style.background = hex;
+      dot.title = hex;
+      row.appendChild(dot);
+    }
+    return row;
+  }
+
+  function renderCode() {
+    const lines = curText.replace(/\r\n?/g, '\n').split('\n');
+    const probes = probesOf(cur);
+    const hit = lines.map((ln) => {
+      const low = ln.toLowerCase();
+      for (let i = 0; i < probes.length; i++) {
+        if (low.indexOf(probes[i].hex) > -1 || probes[i].re.test(low)) return probes[i].hex;
+      }
+      return null;
+    });
+    const hits = hit.filter(Boolean).length;
+
+    // 一行都没命中，多半是色值由变量拼出来的，那就老老实实铺全文，别装作找到了
+    const full = showAll || hits === 0;
+    const keep = lines.map(() => full);
+    if (!full) {
+      hit.forEach((h, i) => {
+        if (!h) return;
+        for (let j = Math.max(0, i - SRC_CTX); j <= Math.min(lines.length - 1, i + SRC_CTX); j++) keep[j] = true;
+      });
+    }
+
+    const code = el('div', 'srcm-code');
+    let firstHit = null;
+    let shown = 0;
+    for (let i = 0; i < lines.length; i++) {
+      if (!keep[i]) {
+        let j = i;
+        while (j < lines.length && !keep[j]) j++;
+        const gap = el('button', 'cl-gap', `⋯ 中间 ${j - i} 行，点开看完整文件`);
+        gap.type = 'button';
+        gap.addEventListener('click', () => { showAll = true; renderCode(); });
+        code.appendChild(gap);
+        i = j - 1;
+        continue;
+      }
+      if (shown >= SRC_MAX) {
+        code.appendChild(el('div', 'srcm-msg', `文件太长，这里只铺了前 ${SRC_MAX} 行。余下的点右上角「原文件」看。`));
+        break;
+      }
+      const row = codeLine(i + 1, lines[i], hit[i]);
+      if (hit[i] && !firstHit) firstHit = row;
+      code.appendChild(row);
+      shown++;
+    }
+
+    M.body.textContent = '';
+    M.body.appendChild(code);
+    M.stat.textContent = hits
+      ? `共 ${lines.length} 行，命中 ${hits} 行`
+      : `共 ${lines.length} 行。没找到这些色值的字面写法，可能是由变量算出来的`;
+    M.all.textContent = full ? '只看命中的段落' : '看完整文件';
+    M.all.disabled = hits === 0;
+    if (firstHit) M.body.scrollTop = Math.max(0, firstHit.offsetTop - 60);
+  }
+
+  function message(html) {
+    M.body.textContent = '';
+    M.body.appendChild(html);
+  }
+
+  function openSource(d) {
+    cur = d;
+    curText = '';
+    showAll = false;
+    lastFocus = document.activeElement;
+
+    M.title.textContent = d.name + ' 的源文件';
+    M.path.textContent = d.source;
+    M.open.href = d.source;
+    M.all.disabled = true;
+    M.copy.disabled = true;
+    M.stat.textContent = '正在取文件…';
+    M.body.textContent = '';
+    M.root.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    M.root.querySelector('.srcm-x').focus();
+
+    fetchSource(d.source).then((text) => {
+      if (cur !== d) return;               // 期间换了一张卡，这次结果作废
+      curText = text;
+      M.copy.disabled = false;
+      renderCode();
+    }, (err) => {
+      if (cur !== d) return;
+      M.stat.textContent = '取不到文件';
+      const p = el('p', 'srcm-msg', '这个文件没能取下来（' + err.message + '）。'
+        + '上游可能限流或改了路径，也可能是浏览器拦了跨域请求。');
+      const a = el('a', null, '直接打开原文件 ↗');
+      a.href = d.source;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      p.appendChild(document.createTextNode(' '));
+      p.appendChild(a);
+      message(p);
+    });
+  }
+
+  function fetchSource(url) {
+    if (srcCache.has(url)) return Promise.resolve(srcCache.get(url));
+    if (!window.fetch) return Promise.reject(new Error('这个浏览器不支持 fetch'));
+    return window.fetch(url).then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then((t) => {
+      srcCache.set(url, t);
+      return t;
+    });
+  }
+
+  function closeSource() {
+    if (!hasModal || M.root.hidden) return;
+    M.root.hidden = true;
+    cur = null;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  if (hasModal) {
+    M.all.addEventListener('click', () => { showAll = !showAll; renderCode(); });
+    M.copy.addEventListener('click', (e) => copy(curText, e.currentTarget, '已复制 ✓'));
+    M.root.addEventListener('click', (e) => { if (e.target.hasAttribute('data-close')) closeSource(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSource(); });
+  }
+
   document.addEventListener('click', (e) => {
-    const b = e.target.closest ? e.target.closest('.bs') : null;
-    if (!b || !b.dataset.copy) return;
-    copy(b.dataset.copy, b.querySelector('.bs-hex'), '已复制 ✓');
+    const t = e.target.closest ? e.target : null;
+    if (!t) return;
+
+    const b = t.closest('.bs');
+    if (b && b.dataset.copy) { copy(b.dataset.copy, b.querySelector('.bs-hex'), '已复制 ✓'); return; }
+
+    // 带修饰键的点击留给浏览器：新标签、新窗口、下载，都还是原来的行为
+    const link = t.closest('a[data-src]');
+    if (!link || !hasModal) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const d = DATA.filter((x) => x.id === link.dataset.src)[0];
+    if (!d) return;
+    e.preventDefault();
+    openSource(d);
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);

@@ -552,33 +552,47 @@
     cmyk: '⚠ 朴素换算，不带任何 ICC 特性曲线。真正的分色取决于纸张油墨和输出色彩空间，这个数只够在屏幕上讨论偏向，不能拿去印厂对色。',
   };
 
+  /* 主色的输入控件有两套：页面顶上那一份，和滚下去之后浮出来的那份
+     （见下面 initDock）。两套绑同一批处理函数、读写同一个 state，
+     没有主副之分，所以不会出现「浮动台上是一个色、顶上是另一个色」。 */
+  const INPUT_SETS = [
+    { hex: '#hex', picker: '#picker', h: '#sH', c: '#sC', l: '#sL', hL: '#hLabel', cL: '#cLabel', lL: '#lLabel' },
+    { hex: '#dockHex', picker: '#dockPicker', h: '#dH', c: '#dC', l: '#dL', hL: '#dhLabel', cL: '#dcLabel', lL: '#dlLabel' },
+  ];
+
   function syncInputs() {
     const hex = C.toHex(state.base);
     const lch = C.rgbToOklch(state.base);
 
-    // ⚠ 正在这个框里打字时绝不回写，否则会把人敲了一半的字冲掉。
-    // 这就是「敲到第三个字符就跳色」那个 bug 的另一半原因。
-    if (document.activeElement !== $('#hex')) $('#hex').value = hex;
+    INPUT_SETS.forEach((s) => {
+      const hexIn = $(s.hex);
+      // ⚠ 正在这个框里打字时绝不回写，否则会把人敲了一半的字冲掉。
+      // 这就是「敲到第三个字符就跳色」那个 bug 的另一半原因。
+      if (hexIn && document.activeElement !== hexIn) hexIn.value = hex;
+      if ($(s.picker)) $(s.picker).value = hex;
+      if ($(s.h)) { $(s.h).value = lch.h; $(s.hL).textContent = lch.h.toFixed(0) + '°'; }
+      if ($(s.c)) { $(s.c).value = lch.c; $(s.cL).textContent = lch.c.toFixed(3); }
+      if ($(s.l)) { $(s.l).value = lch.l; $(s.lL).textContent = lch.l.toFixed(3); }
+    });
 
-    $('#picker').value = hex;
+    const onWhite = Math.abs(C.apcaLc([255, 255, 255], state.base)) >= Math.abs(C.apcaLc([0, 0, 0], state.base));
     $('#bigSwatch').style.background = hex;
-    $('#bigSwatch').style.color = Math.abs(C.apcaLc([255, 255, 255], state.base)) >= Math.abs(C.apcaLc([0, 0, 0], state.base)) ? '#fff' : '#000';
+    $('#bigSwatch').style.color = onWhite ? '#fff' : '#000';
 
-    $('#bigVal').textContent = C.formatColor(state.base, state.fmt);
     // 副行永远给另一个最常用的：选了 hex 就补 oklch，选了别的就补 hex，
     // 免得切走格式之后连个能到处粘的 hex 都找不到
-    $('#bigAlt').textContent = C.formatColor(state.base, state.fmt === 'hex' ? 'oklch' : 'hex');
+    const main = C.formatColor(state.base, state.fmt);
+    const alt = C.formatColor(state.base, state.fmt === 'hex' ? 'oklch' : 'hex');
+    $('#bigVal').textContent = main;
+    $('#bigAlt').textContent = alt;
+    if ($('#dockSw')) $('#dockSw').style.background = hex;
+    if ($('#dockVal')) $('#dockVal').textContent = main;
+    if ($('#dockAlt')) $('#dockAlt').textContent = alt;
+
     $('#fmtNote').textContent = FMT_NOTE[state.fmt] || '';
     document.querySelectorAll('.wb-fmt').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.fmt === state.fmt));
     });
-
-    $('#sH').value = lch.h;
-    $('#sC').value = lch.c;
-    $('#sL').value = lch.l;
-    $('#hLabel').textContent = lch.h.toFixed(0) + '°';
-    $('#cLabel').textContent = lch.c.toFixed(3);
-    $('#lLabel').textContent = lch.l.toFixed(3);
   }
 
   function setBase(rgb) {
@@ -586,11 +600,108 @@
     render();
   }
 
-  function fromSliders() {
+  function fromSliders(s) {
     setBase(C.oklchToRgb({
-      l: parseFloat($('#sL').value),
-      c: parseFloat($('#sC').value),
-      h: parseFloat($('#sH').value),
+      l: parseFloat($(s.l).value),
+      c: parseFloat($(s.c).value),
+      h: parseFloat($(s.h).value),
+    }));
+  }
+
+  /* 一套输入控件的绑定。顶上那份和浮动台那份共用这一段，
+     所以「打字期间只认完整写法」这条规矩不会只在一边生效。 */
+  function bindInputSet(s) {
+    const hexIn = $(s.hex);
+    if (hexIn) {
+      // 打字期间只认「完整的六位 hex」和「括号闭合了的函数写法」。
+      //
+      // 为什么要这么挑：#abc 这种三位简写是合法的，于是敲 #1e40d8 敲到第三个字符
+      // 就已经是个合法色（#11ee44），色阶当场跳成一片绿，输入框里的字还被回写掉了。
+      // 三位简写不是不认，是挪到失焦/回车时再认，那时候人已经敲完了。
+      hexIn.addEventListener('input', (e) => {
+        const v = e.target.value.trim();
+        const full6 = /^#?[0-9a-fA-F]{6}$/.test(v);
+        const closedFn = /^(rgba?|hsla?|oklch)\([^)]*\)$/i.test(v);
+        if (!full6 && !closedFn) return;
+        const rgb = C.parseColor(v);
+        if (rgb) { state.base = rgb; render(); }
+      });
+
+      // 失焦或回车：这才认三位简写，并把框里的内容规范化
+      const commitHex = () => {
+        const rgb = C.parseColor(hexIn.value);
+        if (rgb) state.base = rgb;
+        hexIn.value = C.toHex(state.base);
+        render();
+      };
+      hexIn.addEventListener('change', commitHex);
+      hexIn.addEventListener('blur', commitHex);
+      hexIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') hexIn.blur(); });
+    }
+
+    if ($(s.picker)) $(s.picker).addEventListener('input', (e) => setBase(C.parseHex(e.target.value)));
+    [s.h, s.c, s.l].forEach((sel) => {
+      if ($(sel)) $(sel).addEventListener('input', () => fromSliders(s));
+    });
+  }
+
+  /* 浮动主色台：取色区一滚出视口就浮出来，滚回去就收掉。
+     判定优先用 IntersectionObserver，没有它（老浏览器、jsdom）就退回算矩形，
+     两条路都得走通，不然这一页在测试环境里会直接抛错。 */
+  function initDock() {
+    const dock = $('#dock');
+    const source = document.querySelector('.wb-source');
+    if (!dock || !source) return;
+    dock.hidden = false;
+
+    const show = (on) => dock.classList.toggle('off', !on);
+    if (window.IntersectionObserver) {
+      const io = new window.IntersectionObserver(
+        (es) => es.forEach((e) => show(!e.isIntersecting)),
+        { rootMargin: '-72px 0px 0px 0px' });
+      io.observe(source);
+    } else {
+      const onScroll = () => show(source.getBoundingClientRect().bottom < 72);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
+    // 折叠状态记在本地：窄屏默认收成一条（摊开会挡住正文），宽屏默认摊开
+    const body = $('#dockBody');
+    const fold = $('#dockFold');
+    let open = true;
+    try {
+      const saved = localStorage.getItem('azi-wb-dock');
+      open = saved ? saved === 'open'
+        : !(window.matchMedia && window.matchMedia('(max-width: 620px)').matches);
+    } catch (e) { /* 隐私模式下读不到就用默认 */ }
+
+    const applyFold = () => {
+      body.hidden = !open;
+      fold.setAttribute('aria-expanded', String(open));
+      fold.setAttribute('aria-label', open ? '收起主色台' : '展开主色台');
+    };
+    applyFold();
+    fold.addEventListener('click', () => {
+      open = !open;
+      applyFold();
+      try { localStorage.setItem('azi-wb-dock', open ? 'open' : 'fold'); } catch (e) { /* 同上 */ }
+    });
+
+    $('#dockSw').addEventListener('click', (e) => {
+      copy(C.formatColor(state.base, state.fmt), e.currentTarget, '✓');
+    });
+    $('#dockRand').addEventListener('click', randomBase);
+    $('#dockTop').addEventListener('click', () => {
+      if (source.scrollIntoView) source.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function randomBase() {
+    setBase(C.oklchToRgb({
+      l: 0.35 + Math.random() * 0.35,
+      c: 0.08 + Math.random() * 0.19,
+      h: Math.random() * 360,
     }));
   }
 
@@ -611,7 +722,10 @@
     renderCrowd();
 
     renderExportTabs();
-    $('#css').textContent = buildExport();
+    const out = buildExport();
+    $('#css').textContent = out;
+    // 代码框限了高，行数就得写出来，不然看不出这一份是长还是短
+    if ($('#cssLines')) $('#cssLines').textContent = '共 ' + out.split('\n').length + ' 行';
   }
 
   /* ---------- 复制 ---------- */
@@ -647,46 +761,15 @@
   function init() {
     if (!C) return;
 
-    // 打字期间只认「完整的六位 hex」和「括号闭合了的函数写法」。
-    //
-    // 为什么要这么挑：#abc 这种三位简写是合法的，于是敲 #1e40d8 敲到第三个字符
-    // 就已经是个合法色（#11ee44），色阶当场跳成一片绿，输入框里的字还被回写掉了。
-    // 三位简写不是不认，是挪到失焦/回车时再认 —— 那时候人已经敲完了。
-    $('#hex').addEventListener('input', (e) => {
-      const v = e.target.value.trim();
-      const full6 = /^#?[0-9a-fA-F]{6}$/.test(v);
-      const closedFn = /^(rgba?|hsla?|oklch)\([^)]*\)$/i.test(v);
-      if (!full6 && !closedFn) return;
-      const rgb = C.parseColor(v);
-      if (rgb) { state.base = rgb; render(); }
-    });
-
-    // 失焦或回车：这才认三位简写，并把框里的内容规范化
-    const commitHex = () => {
-      const rgb = C.parseColor($('#hex').value);
-      if (rgb) state.base = rgb;
-      $('#hex').value = C.toHex(state.base);
-      render();
-    };
-    $('#hex').addEventListener('change', commitHex);
-    $('#hex').addEventListener('blur', commitHex);
-    $('#hex').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#hex').blur(); });
-
-    $('#picker').addEventListener('input', (e) => setBase(C.parseHex(e.target.value)));
+    INPUT_SETS.forEach(bindInputSet);
 
     document.querySelectorAll('.wb-fmt').forEach((b) => {
       b.addEventListener('click', () => { state.fmt = b.dataset.fmt; render(); });
     });
     $('#bigVal').addEventListener('click', (e) => copy(C.formatColor(state.base, state.fmt), e.currentTarget, '已复制 ✓'));
-    ['#sH', '#sC', '#sL'].forEach((s) => $(s).addEventListener('input', fromSliders));
 
-    $('#rand').addEventListener('click', () => {
-      setBase(C.oklchToRgb({
-        l: 0.35 + Math.random() * 0.35,
-        c: 0.08 + Math.random() * 0.19,
-        h: Math.random() * 360,
-      }));
-    });
+    $('#rand').addEventListener('click', randomBase);
+    initDock();
 
     $('#reset').addEventListener('click', () => {
       state.map = null;                      // 清掉手动改过的，让 palette.js 重新自动配一套

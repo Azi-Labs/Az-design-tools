@@ -66,7 +66,7 @@
     .ty-col { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .ty-col > h4 {
       margin: 0; padding: 8px 12px; font-size: 12px; font-weight: 600;
-      background: var(--surface); border-bottom: 1px solid var(--border); color: var(--text-2);
+      background: var(--bg-soft); border-bottom: 1px solid var(--border); color: var(--text-2);
       display: flex; justify-content: space-between; gap: 8px;
     }
     .ty-col > h4 span { font-weight: 400; color: var(--text-3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -74,7 +74,30 @@
     .ty-body p { margin: 0 0 1em; }
     .ty-body p:last-child { margin-bottom: 0; }
 
-    /* —— 报告 —— */
+    /* —— 报告 ——
+       CSS 参数和标点原来是两块并排的面板，各有各的小结，
+       "这一页到底给我查出了几个问题"要自己把两处加起来。
+       现在合成一份：顶上一句总结，底下切着看。 */
+    .ty-lead { font-size: 13.5px; color: var(--text-2); line-height: 1.8; margin: 0; }
+    .ty-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+    .ty-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer;
+      transition: border-color .16s var(--ease), color .16s var(--ease), background .16s var(--ease);
+    }
+    .ty-tab:hover { border-color: var(--brand); }
+    .ty-tab[aria-selected="true"] { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .ty-tab b {
+      font-size: 11px; font-weight: 600; padding: 1.5px 8px; border-radius: 999px;
+      background: var(--bg-soft); color: var(--text-3); border: 1px solid var(--border-light);
+    }
+    .ty-tab b.fail { color: var(--c-fail); border-color: var(--c-fail); }
+    .ty-tab b.warn { color: var(--c-warn); border-color: var(--c-warn); }
+    .ty-tab b.pass { color: var(--c-pass); border-color: var(--c-pass); }
+    .ty-pane[hidden] { display: none; }
+
+    /* —— 报告条目 —— */
     .ty-rep { display: grid; gap: 10px; }
     .ty-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; }
     .ty-item.fail { border-left: 3px solid var(--c-fail, #c0392b); }
@@ -88,7 +111,7 @@
     }
     .ty-why { font-size: 12.5px; color: var(--text-2); line-height: 1.85; margin: 7px 0 0; }
     .ty-fix {
-      margin: 9px 0 0; padding: 7px 10px; border-radius: var(--radius); background: var(--surface);
+      margin: 9px 0 0; padding: 7px 10px; border-radius: var(--radius); background: var(--bg-soft);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
       color: var(--text); overflow-x: auto; white-space: pre;
     }
@@ -103,15 +126,18 @@
     .ty-samples { display: grid; gap: 4px; margin: 8px 0 0; }
     .ty-sample {
       font-size: 11.5px; color: var(--text-2); padding: 4px 8px; border-radius: 4px;
-      background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg-soft); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       overflow-x: auto; white-space: pre;
     }
     .ty-out { margin-top: 18px; }
 
     /* —— 导出 —— */
+    /* 跟配色页同一条规矩：代码框限高、按钮排在框上面。
+       不限高的话这一段能把页面拖长一屏，而「复制」正好被推到最底下。 */
     .ty-css {
-      margin: 0; padding: 16px 18px; border-radius: var(--radius); background: var(--surface);
-      border: 1px solid var(--border); overflow-x: auto;
+      margin: 0; padding: 16px 18px; border-radius: var(--radius); background: var(--bg-soft);
+      border: 1px solid var(--border); overflow: auto;
+      max-height: 60vh; min-height: 160px; overscroll-behavior: contain;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px; line-height: 1.8; color: var(--text);
     }
@@ -158,7 +184,7 @@
         <a href="../../tools/contrast/">配色</a>
         <a href="../../tools/brands/">色板</a>
         <a href="../../tools/cjk-type/" class="active">排版</a>
-        <a href="../../posts/">文章</a>
+        <a href="../../posts/">专栏</a>
       </nav>
       <div class="nav-side">
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
@@ -210,25 +236,37 @@
     </section>
 
     <section class="wb-panel">
-      <h2 class="wb-h2">体检报告 <small>每条都说清「拉丁那个数怎么来的」</small></h2>
-      <div class="ty-sum" id="sum"></div>
-      <div class="ty-rep" id="report"></div>
-    </section>
+      <h2 class="wb-h2">体检报告 <small>参数和标点合成一份，切着看</small></h2>
+      <p class="ty-lead" id="repLead"></p>
 
-    <section class="wb-panel">
-      <h2 class="wb-h2">标点体检 <small>粘一段中文进来</small></h2>
-      <p class="wb-note">
-        跟 CSS 无关的另一类问题：标点本身写错了。省略号变成三个句点，破折号变成一个短横。
-        AI 生成的中文里这几样几乎必现，它是照着英文的标点习惯拼出来的。
-      </p>
-      <textarea id="textIn" spellcheck="false"></textarea>
-      <div class="ty-out" id="textOut"></div>
+      <div class="ty-tabs" id="repTabs" role="tablist">
+        <button class="ty-tab" type="button" role="tab" id="tabCss" data-pane="paneCss"
+                aria-selected="true" aria-controls="paneCss">CSS 参数 <b id="tabCssN"></b></button>
+        <button class="ty-tab" type="button" role="tab" id="tabText" data-pane="paneText"
+                aria-selected="false" aria-controls="paneText">中文标点 <b id="tabTextN"></b></button>
+      </div>
+
+      <div class="ty-pane" id="paneCss" role="tabpanel" aria-labelledby="tabCss">
+        <p class="wb-note">每条都把拉丁那个数是怎么来的摊开，再换成汉字重算一遍。</p>
+        <div class="ty-sum" id="sum"></div>
+        <div class="ty-rep" id="report"></div>
+      </div>
+
+      <div class="ty-pane" id="paneText" role="tabpanel" aria-labelledby="tabText" hidden>
+        <p class="wb-note">
+          跟 CSS 无关的另一类问题：标点本身写错了。省略号变成三个句点，破折号变成一个短横。
+          AI 生成的中文里这几样几乎必现，它是照着英文的标点习惯拼出来的。粘一段中文进来。
+        </p>
+        <textarea id="textIn" spellcheck="false"></textarea>
+        <div class="ty-out" id="textOut"></div>
+      </div>
     </section>
 
     <section class="wb-panel">
       <h2 class="wb-h2">拿走用 <small>按你现在的参数生成，注释说明每个值的来历</small></h2>
       <div class="ty-bar">
         <button class="ty-copy" id="copyCss" type="button">复制</button>
+        <span class="ty-found" id="cssLines"></span>
         <span class="ty-found" id="copyMsg"></span>
       </div>
       <pre class="ty-css" id="cssOut"></pre>
@@ -265,6 +303,6 @@
   </footer>
 
   <script src="type.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

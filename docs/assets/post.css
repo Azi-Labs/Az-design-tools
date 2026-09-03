@@ -3,7 +3,65 @@
    只管正文排版，颜色圆角一律用 style.css 里的变量
    ============================================ */
 
-.post-head { padding: 30px 0 0; max-width: 42rem; }
+/* ---------- 页面骨架：正文 + 右侧粘性栏 ----------
+   原来正文固定 42rem 靠左，容器 1080px，右边永远空着一截。
+   补法不是把正文拉满：这个站自己的排版工具就说中文正文每行别超过 36 字左右，
+   拉满会到 60 字以上，等于当面打自己的脸。
+   所以正文只微调到 40rem（约 41 个汉字一行），多出来的宽度交给右栏，
+   空白变成目录和进度。窄屏没有这个空白，右栏整个收起来，正文照常。 */
+.post-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(230px, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .post-layout { grid-template-columns: minmax(0, 40rem); }
+  .post-aside { display: none; }
+}
+
+.post-main { min-width: 0; }
+
+.post-aside {
+  position: sticky; top: 84px; margin-top: 36px;   /* 跟正文的眉标那一行起头对齐 */
+  display: flex; flex-direction: column; gap: 14px;
+  max-height: calc(100vh - 108px); overflow: auto;
+}
+.pa-box {
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--bg); padding: 15px 17px;
+}
+.pa-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 11px; }
+.pa-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.pa-prog {
+  margin-left: auto; font-size: 11.5px; color: var(--text-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.pa-bar { height: 2px; border-radius: 2px; background: var(--border-light); margin-bottom: 12px; }
+.pa-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--brand); }
+
+.pa-list { display: flex; flex-direction: column; gap: 1px; }
+.pa-item {
+  font-size: 12.5px; line-height: 1.6; color: var(--text-3);
+  text-decoration: none; padding: 5px 0 5px 11px;
+  border-left: 2px solid var(--border-light);
+  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+}
+.pa-item:hover { color: var(--text); }
+.pa-item.sub { padding-left: 22px; font-size: 12px; }
+.pa-item.on { color: var(--brand); border-left-color: var(--brand); background: var(--brand-light); }
+
+.pa-link {
+  display: block; text-decoration: none; color: var(--text-2);
+  font-size: 13px; padding: 7px 0; border-top: 1px solid var(--border-light);
+  transition: color .2s var(--ease);
+}
+.pa-box .pa-link:first-of-type { border-top: 0; padding-top: 0; }
+.pa-link:hover { color: var(--brand); }
+.pa-link span { display: block; font-size: 11.5px; color: var(--text-3); line-height: 1.6; margin-top: 3px; }
+
+.post-head { padding: 30px 0 0; }
 .post-kicker { font-size: 12.5px; letter-spacing: .08em; color: var(--brand); margin: 0 0 12px; }
 .post-head h1 {
   font-size: clamp(27px, 4.2vw, 40px); line-height: 1.28;
@@ -12,12 +70,13 @@
 .post-lead { color: var(--text-2); font-size: 16.5px; line-height: 1.85; margin: 0 0 18px; }
 .post-meta { font-size: 12.5px; color: var(--text-3); display: flex; gap: 14px; flex-wrap: wrap; }
 
-.post-body { max-width: 42rem; margin: 44px 0 0; }
+.post-body { margin: 44px 0 0; }
 .post-body h2 {
   font-size: 21px; margin: 52px 0 14px; letter-spacing: -.015em;
   padding-top: 6px;
+  scroll-margin-top: 80px;   /* 目录点过来时避开吸顶导航 */
 }
-.post-body h3 { font-size: 16.5px; margin: 34px 0 10px; }
+.post-body h3 { font-size: 16.5px; margin: 34px 0 10px; scroll-margin-top: 80px; }
 .post-body p { font-size: 15.5px; line-height: 1.95; color: var(--text); margin: 0 0 18px; }
 .post-body ul, .post-body ol { margin: 0 0 20px; padding-left: 22px; }
 .post-body li { font-size: 15.5px; line-height: 1.9; color: var(--text); margin-bottom: 9px; }
@@ -72,7 +131,7 @@
 
 /* 文末去处 */
 .post-next {
-  max-width: 42rem; margin: 60px 0 0; padding-top: 26px;
+  margin: 60px 0 0; padding-top: 26px;
   border-top: 1px solid var(--border);
 }
 .post-next h3 { font-size: 14px; color: var(--text-3); font-weight: 500; margin: 0 0 14px; }
