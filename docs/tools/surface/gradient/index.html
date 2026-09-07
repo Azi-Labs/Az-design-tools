@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>渐变 · 质感 · Az-design</title>
+  <meta name="description" content="字压在渐变上，对比度要按最难读的一点算，不是按两端。sRGB 插值的中段会塌成灰，蓝到黄的正中间是 #808080；写上 in oklch 就不会。两条都算给你，两条都导出。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/gradient/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="渐变：最难读的是哪一点">
+  <meta property="og:description" content="字压在渐变上按最差的一点算；sRGB 插值中段发灰，OKLCH 不会。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/gradient/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 材质</p>
+        <h1>渐变</h1>
+        <p class="post-lead">
+          字压在渐变上，对比度要按<strong>最难读的那一点</strong>算，不是按两端。
+          另一件事：默认的插值方式会让中段塌成灰，这不是你挑的颜色不好，是插值空间的问题。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>在哪个空间里插值</h2>
+
+        <p>
+          CSS Images 4 的规矩：不写 <code>in …</code> 的时候，hex、rgb、hsl 这类老式颜色之间在 sRGB 里直线插值。
+          sRGB 的三个通道跟人眼感知的「色相、明度、色度」没有对应关系，
+          两个色相差得远的颜色，中点常常是灰的。蓝到黄的正中间是
+          <b data-fact="grad-by-mid"></b>，Oklab 里的色度比两端掉了 <b data-fact="grad-by-drop"></b>。
+        </p>
+
+        <p>
+          写上 <code>in oklch</code>，插值就在 OKLCH 里做：明度和色度各自直线走，色相沿短弧转。
+          蓝到黄的中点变成 <b data-fact="grad-by-oklch-mid"></b>，色度还在。
+          浏览器从 2023 年前后开始认这个写法（Chrome 111、Safari 16.2、Firefox 127），
+          不认的会跳过那条声明，所以两条都写，老的在前新的在后。
+        </p>
+
+        <h2>动手</h2>
+
+        <p>
+          两条渐变用同一对颜色，上面 sRGB 插值，下面 OKLCH 插值。每条底下的色带是采样出来的 65 个点，
+          「最差点」就是字在这条上最难读的位置。预览不靠浏览器自己画 <code>in oklch</code>，
+          是把采样点铺出来的，所以老浏览器看到的也是同一份数。
+        </p>
+
+        <div class="demo" data-demo="gradient">
+          <p class="demo-title">字压在渐变上，哪一点最难读</p>
+        </div>
+
+        <h2>字压渐变的判法</h2>
+
+        <p>
+          沿着渐变采样，每一点都跟字色算一次对比度，取最小的那个。最差点过线，整条才算过。
+          过不了有三条路：整段压深（或提亮）；把字挪到渐变里达标的那一段上；
+          给字加一层实色底，让字不直接压在渐变上。第三条最稳，但等于没用渐变。
+        </p>
+
+        <blockquote><p>渐变上压字，要过的不是「平均」，是「最差的一点」。</p></blockquote>
+
+        <h2>深色下</h2>
+
+        <p>
+          深色主题的渐变分两种用途，不能共用一条：填充用的（按钮、横幅）要压得住白字，
+          每一点都得比白字暗够；文字用的（<code>background-clip: text</code> 那种）自己就是字，
+          每一点都得对深底读得出来。配色工作台导出的 <code>--grad-brand</code> 和 <code>--grad-text</code>
+          就是这么分开算的，深色那套两条各是各的。
+        </p>
+
+        <div class="post-caveat">
+          <p><b>口径。</b>sRGB 插值按 CSS Images 4 在预乘 alpha 的 sRGB 空间里直线走，
+          这里两端都不透明，预乘不起作用。OKLCH 插值按 CSS Color 4：色相走短弧，
+          色度接近零的一端没有可靠色相，拿另一端的色相顶上。采样 65 点，
+          再密也只是把最差点的位置定得更准，比值不会变太多。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../../contrast/">配色工作台<span>渐变的两端从色阶里取，别现挑</span></a>
+          <a class="pa-link" href="../shadow/">阴影<span>字压不住渐变时垫一层的另一种办法</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>

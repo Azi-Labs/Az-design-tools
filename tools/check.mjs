@@ -9,11 +9,20 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
 
+/* 质感那一站是「总览 + 若干专题页」，专题页按目录自动收进来：
+   加一个专题就是建一个目录，不用回来改这里。 */
+const SURFACE_PAGES = fs.readdirSync(path.join(DOCS, 'tools', 'surface'), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => `tools/surface/${d.name}/index.html`)
+  .sort();
+
 const PAGES = [
   'index.html',
   'tools/contrast/index.html',
   'tools/brands/index.html',
   'tools/cjk-type/index.html',
+  'tools/surface/index.html',
+  ...SURFACE_PAGES,
   'posts/index.html',
   'posts/wcag-dark-mode/index.html',
   'posts/cjk-contrast/index.html',
@@ -199,9 +208,10 @@ for (const page of PAGES) {
   if (n > DASH_MAX) fail(page, `正文里有 ${n} 个破折号（上限 ${DASH_MAX}）：连着用「一句话 —— 一句解释」读起来就是 AI 腔，拆成句子`);
 }
 
-/* ---------- 8. 导航五项，每页都得全 ----------
-   三个工具直接进了导航，没有「工具」这一层索引页了。五项：
-   首页 / 配色 / 色板 / 排版 / 专栏。改这里的名单就等于要求所有页面跟上。
+/* ---------- 8. 导航六项，每页都得全 ----------
+   工具直接进了导航，没有「工具」这一层索引页了。六项：
+   首页 / 配色 / 色板 / 排版 / 质感 / 专栏。改这里的名单就等于要求所有页面跟上。
+   质感那一站自己有左栏，里面的专题不再往这条导航里塞，导航只挂它的总览。
 
    ⚠ 最后一项主站叫「文章」，这边故意不跟：这个站的导航前四项全是工具，
    「文章」夹在里面会被读成「跟文章有关的工具」（排版那一项本来就干这个）。
@@ -210,7 +220,7 @@ for (const page of PAGES) {
    ⚠ 首页那一项是补上去的：第一版按「首页入口是站标」把它省了，
    结果导航里根本没有回首页的路。站标能点不等于有导航项，别再省。 */
 
-const NAV = ['首页', '配色', '色板', '排版', '专栏'];
+const NAV = ['首页', '配色', '色板', '排版', '质感', '专栏'];
 for (const page of PAGES) {
   const nav = read(page).match(/<nav class="site-nav">[\s\S]*?<\/nav>/);
   if (!nav) { fail(page, '缺导航'); continue; }
@@ -228,7 +238,37 @@ for (const page of PAGES) {
   if (!/>Az-design 首页</.test(read(page))) fail(page, '页脚里没有回首页的链接');
 }
 
-/* ---------- 9. Pages 部署要的东西 ---------- */
+/* ---------- 9. 质感站：左栏那份数据和页面对得上 ----------
+   左栏由 tools/surface/nav.js 渲染，不写在 HTML 里。所以要盯三件事：
+   每个专题页都引了 nav.js / app.js / surface.js / surface.css（漏一个那页就没有左栏）；
+   nav.js 里每一条都指向真实存在的目录；每个目录都在 nav.js 里（漏一条那页就没入口）。
+   演示和数字对不对由 tools/test-surface.mjs 管。 */
+
+{
+  const navSrc = fs.readFileSync(path.join(DOCS, 'tools/surface/nav.js'), 'utf8');
+  const g = {};
+  new Function('window', navSrc)(g);
+  const items = g.AzSurfaceNav.groups.flatMap((x) => x.items);
+  const slugs = items.map((it) => it.slug);
+  for (const it of items) {
+    if (!fs.existsSync(path.join(DOCS, 'tools/surface', it.slug, 'index.html'))) {
+      problems.push(`tools/surface/nav.js 里的「${it.title}」指向不存在的目录 ${it.slug}/`);
+    }
+  }
+  for (const page of SURFACE_PAGES) {
+    const slug = page.split('/')[2];
+    if (!slugs.includes(slug)) fail(page, '这个专题不在 tools/surface/nav.js 里，左栏没有它的入口');
+  }
+  for (const page of ['tools/surface/index.html', ...SURFACE_PAGES]) {
+    const html = read(page);
+    for (const asset of ['nav.js', 'app.js', 'surface.js', 'surface.css']) {
+      if (!new RegExp(`${asset.replace('.', '\\.')}\\?v=`).test(html)) fail(page, `没有引用 ${asset}，或者忘了带 ?v=`);
+    }
+    if (!/data-surface-nav/.test(html)) fail(page, '缺左栏导航的容器 data-surface-nav');
+  }
+}
+
+/* ---------- 10. Pages 部署要的东西 ---------- */
 
 if (!fs.existsSync(path.join(DOCS, '.nojekyll'))) problems.push('docs/.nojekyll 不在，Jekyll 会吞掉下划线开头的文件');
 if (!fs.existsSync(path.join(DOCS, 'CNAME'))) problems.push('docs/CNAME 不在，自定义域名会掉');

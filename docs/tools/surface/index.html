@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>质感 · Az-design</title>
+  <meta name="description" content="颜色怎么落到一层东西上：透明度、毛玻璃、渐变、阴影、分割线、圆角，还有把散值收成变量的令牌体检。每一项都先算出数，能算的做成工具，口味的老实说是口味。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="质感：颜色怎么落到材质上">
+  <meta property="og:description" content="透明度、毛玻璃、渐变、阴影、分割线、圆角、令牌体检。先算出数，再说话。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../assets/post.css?v=2">
+  <link rel="stylesheet" href="surface.css?v=1">
+  <script src="../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <style>
+    /* 总览页：正文里静态列一遍全部专题，没有脚本也找得到路。
+       卡片按 nav.js 的顺序由脚本生成；下面这份静态列表是兜底，也是给测试核对的。 */
+    .sf-static { display: grid; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
+    .sf-static li { font-size: 14px; line-height: 1.7; color: var(--text-2); }
+    .sf-static a { color: var(--text); text-decoration: none; font-weight: 500; }
+    .sf-static a:hover { color: var(--brand); }
+    .sf-static span { color: var(--text-3); font-size: 12.5px; }
+    [data-surface-cards]:not(:empty) + .sf-static { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../">首页</a>
+        <a href="../contrast/">配色</a>
+        <a href="../brands/">色板</a>
+        <a href="../cjk-type/">排版</a>
+        <a href="./" class="active">质感</a>
+        <a href="../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感</p>
+        <h1>颜色怎么落到材质上</h1>
+        <p class="post-lead">
+          配色工作台管的是颜色本身。这一站管的是颜色落到一层东西上之后的事：
+          半透明压在底上成了什么色、毛玻璃后面滚过什么时字最难读、渐变走到哪一段最灰、
+          阴影的边到底看不看得见。每一项都先算出数。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <p>
+          生成出来的界面为什么一眼假，颜色只是一个原因。圆角、阴影、间距全用默认值，
+          半透明到处飞，深色模式把浅色那套 α 原样抄过去，这些加起来才是那股味。
+          能算的做成工具，口味的老实说是口味，这一站按这个分。
+        </p>
+
+        <h2>专题</h2>
+
+        <div class="sf-cards" data-surface-cards></div>
+
+        <ul class="sf-static">
+          <li><a href="opacity/">透明度</a> <span>半透明压在底上实际是什么色</span></li>
+          <li><a href="glass/">毛玻璃</a> <span>蒙层至少多不透明，字才在任何内容上都读得出来</span></li>
+          <li><a href="gradient/">渐变</a> <span>字压在渐变上最难读的一点，以及中段发灰</span></li>
+          <li><a href="shadow/">阴影</a> <span>边上那圈到底有多浓；深色底换明度</span></li>
+          <li><a href="divider/">分割线</a> <span>只问看得见吗</span></li>
+          <li><a href="radius/">圆角</a> <span>内径 = 外径 − 间距，以及一套刻度</span></li>
+          <li><a href="audit/">令牌体检</a> <span>粘一段 CSS，数一数各有几种</span></li>
+        </ul>
+
+        <h2>这一站的几条规矩</h2>
+
+        <ul>
+          <li><strong>α 不是令牌，成色才是。</strong>同一个 rgba 压在不同底上是不同的颜色，
+            算出成色写成实色，浅色深色各一个，数才是定的。</li>
+          <li><strong>控制不了的东西按最坏情况算。</strong>毛玻璃后面滚过什么、渐变上字落在哪一段，
+            都取最差的那一点。最差点过线，整个才算过。</li>
+          <li><strong>看得见吗，不是 3:1。</strong>阴影和分割线是装饰，WCAG 1.4.11 的 3:1 管的是有意义的界面部件。
+            这里的门槛 <b data-fact="edge-min"></b>:1 是建议，跟配色工作台判分隔线用的同一个数。</li>
+          <li><strong>深色底上阴影失效，用明度。</strong>黑影压黑底没有落差，表面盖一层白，越高越亮。</li>
+          <li><strong>口味不打分。</strong>圆角的气质、线还是留白，这类事只摆对照，不发明公式。</li>
+        </ul>
+
+        <h2>接下来</h2>
+
+        <p>
+          版式那一组（卡片网格、文档三栏、居中窄栏这些）会作为一个分组挂进左栏，
+          断点按正文字数推出来，不猜。这一站本身就是文档三栏的活样板：
+          左栏 13rem、正文限 40rem、右栏 12rem，两个断点是加出来的，写在 <code>surface.css</code> 的注释里。
+          导出那一块之后会并进配色工作台的九种格式和命令行 skill，一套引擎不写第二份。
+        </p>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../contrast/">配色工作台<span>先把颜色本身定下来</span></a>
+          <a class="pa-link" href="../cjk-type/">中文排版体检<span>正文限 40rem 是从那边来的</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../">Az-design 首页</a>
+          <a href="../contrast/">配色工作台</a>
+          <a href="../brands/">中国设计体系色板</a>
+          <a href="../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../contrast/color.js?v=3"></script>
+  <script src="../contrast/palette.js?v=3"></script>
+  <script src="surface.js?v=1"></script>
+  <script src="nav.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+  <script src="../../assets/post.js?v=2"></script>
+</body>
+</html>

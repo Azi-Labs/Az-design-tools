@@ -127,6 +127,7 @@
         <a href="tools/contrast/">配色</a>
         <a href="tools/brands/">色板</a>
         <a href="tools/cjk-type/">排版</a>
+        <a href="tools/surface/">质感</a>
         <a href="posts/">专栏</a>
       </nav>
       <div class="nav-side">
@@ -241,6 +242,32 @@
           </div>
         </div>
       </a>
+
+      <a class="tool-card" href="tools/surface/" style="margin-top:16px">
+        <div>
+          <p class="tc-kicker">№ 004</p>
+          <h3>质感</h3>
+          <p>配色工作台管颜色本身，这一站管颜色落到一层东西上之后的事。</p>
+          <ul class="tc-points">
+            <li>七个专题：透明度、毛玻璃、渐变、阴影、分割线、圆角、令牌体检。左栏导航，一题一页，加专题不用动别的页</li>
+            <li><strong>α 不是令牌，成色才是</strong>：半透明压在底上算成实色，浅色深色各一个，对比度才是定的</li>
+            <li>毛玻璃后面滚过什么控制不了，就按<strong>最坏情况</strong>算：蒙层至少多不透明，字才在任何内容上都读得出来</li>
+            <li>阴影按 CSS 规范的高斯定义算边缘实际浓度，rgba 里的 α 不是眼睛看到的数；深色底上阴影失效，换明度</li>
+            <li>令牌体检：粘一段 CSS，数出圆角、阴影、颜色各有几种。一个站有十一种圆角，问题不在哪一种，在十一</li>
+            <li>能算的做成工具，口味的老实说是口味：圆角的气质只摆对照，不打分</li>
+          </ul>
+          <span class="tc-go">看质感 <span>→</span></span>
+        </div>
+        <div class="tc-demo" aria-hidden="true">
+          <div class="tc-rows">
+            <div class="tc-row"><span class="tc-chip" style="background:#666666"></span><span class="tc-label">rgba(0,0,0,.6) 压白</span><span class="tc-pill tc-ok">#666666</span><span class="tc-pill tc-ok">5.74:1</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#eeeeee"></span><span class="tc-label">卡片阴影的边 · 对白</span><span class="tc-pill tc-no">1.16:1</span><span class="tc-pill tc-no">看不见</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#999999"></span><span class="tc-label">白蒙层 60% 配黑字 · 最坏</span><span class="tc-pill tc-ok">7.37:1</span></div>
+            <div class="tc-row"><span class="tc-chip" style="background:#808080"></span><span class="tc-label">蓝→黄 sRGB 插值中点</span><span class="tc-pill tc-no">#808080</span></div>
+            <div class="tc-row"><span class="tc-label">外圆角 16 · 内距 8</span><span class="tc-pill tc-ok">内圆角 8</span></div>
+          </div>
+        </div>
+      </a>
     </section>
 
     <section>
@@ -277,6 +304,11 @@
       <div class="plan">
         <div class="plan-item">
           <span class="plan-tag">下一个</span>
+          <h4>版式</h4>
+          <p>卡片网格、瀑布流、分屏、顶部导航、文档三栏、单页滚动、左侧栏、居中窄栏这几种，作为一个分组挂进质感站的左栏。布局本身是选择题，断点不是：侧栏加正文字数加间距，加起来就是塌成两栏的那个宽度，每个断点都要能说清怎么来的。质感站自己的三栏就是这么算的。</p>
+        </div>
+        <div class="plan-item">
+          <span class="plan-tag">排队</span>
           <h4>中文排版的文章</h4>
           <p>工具已经上线，方法还没写成文章。想讲同一件事的另一面：为什么英文设计天生更容易出效果。拉丁字母有升部降部、有大小写、有连字，本身就是一堆现成的层次；中文全是同样大小的方块，层次得靠别的东西做出来。</p>
         </div>
@@ -318,6 +350,7 @@
         <div class="footer-col">
           <a href="tools/contrast/">配色工作台</a>
           <a href="tools/cjk-type/">中文排版体检</a>
+          <a href="tools/surface/">质感</a>
           <a href="posts/">专栏</a>
         </div>
         <div class="footer-col">

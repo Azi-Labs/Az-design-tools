@@ -5,7 +5,7 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "skill": "node tools/build-skill.mjs",
-    "test": "node tools/test-color.mjs && node tools/test-page.mjs && node tools/test-posts.mjs && node tools/test-brands.mjs && node tools/test-export.mjs && node tools/test-cjk-type.mjs && node tools/test-skill.mjs && node tools/check.mjs"
+    "test": "node tools/test-color.mjs && node tools/test-page.mjs && node tools/test-posts.mjs && node tools/test-brands.mjs && node tools/test-export.mjs && node tools/test-cjk-type.mjs && node tools/test-surface.mjs && node tools/test-skill.mjs && node tools/check.mjs"
   },
   "//": "brands = node tools/fetch-brands.mjs 重新采集色值",
   "devDependencies": {

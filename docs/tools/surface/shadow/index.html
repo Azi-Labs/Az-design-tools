@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阴影 · 质感 · Az-design</title>
+  <meta name="description" content="rgba 里那个 α 不是眼睛看到的浓度。模糊会把阴影摊开，元素边上实际只剩一半上下。这一页按 CSS 规范的高斯定义算出边缘实际成色、看不看得见；深色底上阴影失效，改用明度分层。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/shadow/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="阴影：边上那圈到底有多浓">
+  <meta property="og:description" content="α 不是浓度，模糊会摊薄它。算出边缘实际成色，看得见才算数；深色底换明度。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/shadow/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 材质</p>
+        <h1>阴影</h1>
+        <p class="post-lead">
+          <code>rgba(0,0,0,.05)</code> 里那个 .05 不是眼睛看到的浓度。模糊会把阴影摊开，
+          元素边上实际只剩它的一部分。这一页把「边上那一圈到底有多浓」算出来，
+          再回答看不看得见。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>模糊是怎么摊薄它的</h2>
+
+        <p>
+          CSS Backgrounds 3 里写得很具体：blur radius 为 B 的阴影，等价于对一块硬边的阴影做一次
+          <strong>标准差 σ = B/2</strong> 的高斯模糊。模糊之后，阴影在某条边外侧 d 处的覆盖率是标准正态分布的
+          Φ(−d/σ)。阴影盒子本身相对元素挪了 (x, y)、胀了 spread，
+          所以元素下边缘之外能看见的最大覆盖率是 Φ((y + spread)/σ)。
+        </p>
+
+        <p>
+          拿这个站自己的卡片阴影 <code>0 4px 14px rgba(0,0,0,.05)</code> 算：σ = 7，
+          下边缘的覆盖率 Φ(4/7) = <b data-fact="sh-card-cov"></b>，乘上 .05，
+          眼睛看到的那一圈只有 <b data-fact="sh-card-alpha"></b>。压在白底上成色
+          <b data-fact="sh-card-edge"></b>，对底 <b data-fact="sh-card-ratio"></b>，
+          低于 <b data-fact="edge-min"></b>，看不见。这个站的卡片层次其实是边框撑的，阴影只是气氛。
+          浮层用的 <code>0 8px 30px rgba(0,0,0,.12)</code> 就不一样，边缘对底
+          <b data-fact="sh-float-ratio"></b>，看得见。
+        </p>
+
+        <h2>动手</h2>
+
+        <p>
+          把你的 <code>box-shadow</code> 原样粘进去，多层的也行。三块预览：浅色底上用阴影、
+          深色底上同一份阴影、深色底上换成盖白提亮。每块下面是边缘的实际成色和对底的对比度。
+        </p>
+
+        <div class="demo" data-demo="shadow">
+          <p class="demo-title">边上那一圈到底有多浓</p>
+        </div>
+
+        <h2>深色底上阴影失效</h2>
+
+        <p>
+          黑影压黑底没有落差。浮层那份阴影在白底上 <b data-fact="sh-float-ratio"></b>，
+          压到 <code>#101116</code> 上只剩 <b data-fact="sh-float-dark-ratio"></b>。
+          把 α 调到 .5 也救不回来，因为底本身就没多少亮度可减。
+        </p>
+
+        <p>
+          Material Design 深色主题的做法是反过来：不加深阴影，往表面上盖一层半透明的白，
+          海拔越高越亮。它文档里的表：1 dp 盖 5%、24 dp 盖 16%，
+          <code>#121212</code> 盖 5% 得 <b data-fact="sh-md-1dp"></b>，盖 16% 得 <b data-fact="sh-md-24dp"></b>。
+          引这张表不是因为它是规范，它不是；是因为这是唯一一份把数写出来的公开口径。
+          你可以不用它的百分比，但深色下「用明度不用阴影」这条是对的。
+        </p>
+
+        <h2>两层阴影为什么是两层</h2>
+
+        <p>
+          常见的写法是一短一长：短的（1 到 2px，模糊小）画出贴地那条边，长的（8 到 30px，模糊大）
+          画出散开的光。只写一层，要么边不清楚，要么散不开。上面的演示会把每一层在边缘的覆盖率分别列出来，
+          哪层在干什么活一看就知道。
+        </p>
+
+        <div class="post-caveat">
+          <p><b>算的是什么，没算什么。</b>算的是元素边缘外侧那一圈的峰值覆盖率，四条边取最大；
+          没算整片阴影的形状，也没算 inset。「看得见」的门槛 <b data-fact="edge-min"></b>:1
+          是这个站的建议，跟配色工作台判分隔线用的是同一个数，不是规范。
+          WCAG 对装饰性阴影没有要求。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../divider/">分割线<span>同一把尺子：看得见吗</span></a>
+          <a class="pa-link" href="../../contrast/">配色工作台<span>卡片底对页面底那一对，那边只报数不判</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>

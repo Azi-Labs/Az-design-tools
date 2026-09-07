@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>毛玻璃 · 质感 · Az-design</title>
+  <meta name="description" content="毛玻璃后面滚过什么内容你控制不了，字的对比度只能按最坏情况算。模糊只是平均，玻璃的成色一定夹在压纯黑和压纯白之间，蒙层至少多不透明才稳，这一页算给你。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/glass/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="毛玻璃：蒙层至少多不透明">
+  <meta property="og:description" content="后面滚过什么都读得出来，蒙层要多不透明。按最坏情况算，不猜。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/glass/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 材质</p>
+        <h1>毛玻璃</h1>
+        <p class="post-lead">
+          毛玻璃后面滚过什么内容，你控制不了。字的对比度只能按<strong>最坏情况</strong>算。
+          好在最坏情况是能算出来的，不用猜。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>模糊只是平均</h2>
+
+        <p>
+          <code>backdrop-filter: blur()</code> 做的事是把后面的像素做加权平均。
+          平均值有个性质：一定落在参与平均的那些值的最小和最大之间，
+          不会造出比最亮的还亮、比最暗的还暗的颜色来。
+        </p>
+
+        <p>
+          所以不管后面滚过什么，玻璃的成色都夹在两个极值之间：
+          蒙层压纯黑，和蒙层压纯白。字对这两块的对比度里差的那个，就是最坏情况。
+          要是字的亮度正好落在这两块之间，那就存在某种内容让字和玻璃一样亮，字直接消失。
+        </p>
+
+        <p>
+          举个常见的：白蒙层 30%，配 <code>#333333</code> 的深灰字。后面是浅色页面时很好看，
+          后面滚过一张深色图片时玻璃只剩 <b data-fact="glass-white30-black"></b>，
+          字对它 <b data-fact="glass-white30-333"></b>。要让这个字色在任何内容上都过正文线，
+          白蒙层至少 <b data-fact="glass-min-white-text"></b>。
+        </p>
+
+        <h2>动手</h2>
+
+        <p>
+          演示底下那排刺眼的色块，就是「后面滚过的内容」。玻璃板下面两块是两个极值的实际成色，
+          字直接压在上面，能不能读一眼就看得出来。
+        </p>
+
+        <div class="demo" data-demo="glass">
+          <p class="demo-title">蒙层要多不透明，字才在任何内容上都读得出来</p>
+        </div>
+
+        <h2>深色下</h2>
+
+        <p>
+          深色主题的玻璃是深蒙层配浅字，最坏情况变成后面滚过一片白：
+          深色蒙层 <code>#101116</code> 配白字，要在任何内容上过 4.5:1，
+          α 至少 <b data-fact="glass-min-dark-white"></b>。
+          把上面的蒙层色和字色换过来，两套主题各算一遍，别把浅色那个 α 抄到深色里。
+        </p>
+
+        <h2>两条写法上的事</h2>
+
+        <ul>
+          <li><code>-webkit-backdrop-filter</code> 还得带着，Safari 到现在都要前缀。</li>
+          <li>不支持的浏览器不会模糊，半透明蒙层后面的内容原样透出来，字压在内容上。
+            导出的那段里有一条 <code>@supports not</code>，退成不透明蒙层，
+            这时字的对比度就是字对蒙层本身，导出的注释里写着那个数。</li>
+        </ul>
+
+        <div class="post-caveat">
+          <p><b>这是上界，不是精确值。</b>极值是按「后面可能出现纯黑和纯白」算的，
+          你要是能保证后面只有自己的页面底（比如一个固定色的侧栏上的浮层），
+          直接去<a href="../opacity/">透明度</a>那页按实底算就行，能省不少 α。</p>
+          <p><code>saturate()</code>、<code>brightness()</code> 这类叠在 blur 上的滤镜没算进来，
+          它们会把区间挪一挪，但不改变「夹在两个极值之间」这件事。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../opacity/">透明度<span>能确定底色的时候，按实底算</span></a>
+          <a class="pa-link" href="../../contrast/">配色工作台<span>字色本身先过线</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>

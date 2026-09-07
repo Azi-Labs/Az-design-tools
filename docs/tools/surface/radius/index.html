@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>圆角 · 质感 · Az-design</title>
+  <meta name="description" content="圆角嵌套的规矩只有一条：内径 = 外径 − 间距。这是几何，不是审美；内层照抄外层的半径，四个角会鼓出来。再给一套从基数展开的刻度，整站只用这几个数。至于圆角的气质，那是口味，这一页不打分。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/radius/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="圆角：内径 = 外径 − 间距">
+  <meta property="og:description" content="嵌套的规矩只有一条，是几何不是审美。再给一套刻度。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/radius/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+  <style>
+    /* 气质对照：四个同尺寸的按钮，只有圆角不同。口味，不打分。 */
+    .rd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0 0 22px; }
+    .rd-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+    .rd-btn {
+      display: inline-block; padding: 9px 18px; background: var(--brand); color: #fff;
+      font-size: 13px; font-weight: 500; margin-bottom: 10px;
+    }
+    .rd-box p { margin: 0; font-size: 12px; color: var(--text-3); line-height: 1.7; }
+    .rd-box b { display: block; font-size: 12.5px; color: var(--text-2); font-weight: 500; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 形状</p>
+        <h1>圆角</h1>
+        <p class="post-lead">
+          嵌套的规矩只有一条：<strong>内径 = 外径 − 间距</strong>。这是几何，不是审美。
+          至于圆角大一点还是小一点显得怎样，那是口味，这一页给对照，不打分。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>内径 = 外径 − 间距</h2>
+
+        <p>
+          两个同心的圆角矩形，要让内外两条弧平行，半径之差必须等于它们之间的距离。
+          外层圆角 16px、内边距 8px，内层就该是 8px。内层照抄 16px，内弧比外弧鼓出来，
+          四个角看着就是「不对」，但很多人说不出哪里不对。
+        </p>
+
+        <p>
+          反过来也一样：内层给小了，内弧比外弧尖。间距比外径还大的时候，内层就该是直角，
+          公式算出来是负数就取 0。
+        </p>
+
+        <blockquote><p>卡片 16px、内边距 8px，里面的图片就是 8px。写成 calc，就不会抄错。</p></blockquote>
+
+        <h2>动手</h2>
+
+        <p>
+          左边是你现在给的三个数，右边是按公式算出来的。「内层照抄外层」那个按钮就是最常见的错法，点一下看角怎么鼓。
+        </p>
+
+        <div class="demo" data-demo="radius">
+          <p class="demo-title">嵌套的圆角，以及一套刻度</p>
+        </div>
+
+        <h2>一套刻度</h2>
+
+        <p>
+          一个站有十一种圆角，问题不在哪一种，在十一。刻度的意思是整站只用这几个数：
+          从一个基数展开，小的给标签、中的给按钮和输入框、大的给卡片和弹层、胶囊给药丸形。
+          哪一档给什么用是口味，这里只保证它们之间有倍数关系。
+          <a href="../audit/">令牌体检</a>那页能数出你现在有几种。
+        </p>
+
+        <h2>气质，口味的部分</h2>
+
+        <p>
+          四个同尺寸的按钮，只有圆角不同。它们各自「显得」怎样，这一页只描述，不评分，
+          因为没有一个数能算出「稳重」。
+        </p>
+
+        <div class="rd-row">
+          <div class="rd-box"><span class="rd-btn" style="border-radius:0">直角</span><b>0</b><p>工具感、编辑器、后台。跟等宽字一路。</p></div>
+          <div class="rd-box"><span class="rd-btn" style="border-radius:4px">微圆</span><b>4px</b><p>克制。大部分企业产品和文档站在这一带。</p></div>
+          <div class="rd-box"><span class="rd-btn" style="border-radius:10px">圆润</span><b>10px</b><p>消费品、移动端。圆角一大，阴影往往也得跟着软。</p></div>
+          <div class="rd-box"><span class="rd-btn" style="border-radius:999px">胶囊</span><b>999px</b><p>只适合单行的东西。多行内容套胶囊，两端会吃掉文字。</p></div>
+        </div>
+
+        <p>
+          有一条是能说清的：圆角跟元素尺寸有关。同样 8px，放在 32px 高的按钮上是圆润，
+          放在 400px 宽的卡片上几乎看不出来。所以刻度是按用途分档，不是全站一个数。
+        </p>
+
+        <div class="post-caveat">
+          <p><b>能算的和不能算的。</b>嵌套公式是几何，能验；刻度是约定，有倍数关系就行；
+          气质是口味，这里只摆对照，不给结论。别把第三件事做成打分，那会把口味伪装成数。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../audit/">令牌体检<span>数一数你现在有几种圆角</span></a>
+          <a class="pa-link" href="../shadow/">阴影<span>圆角大了，阴影通常也得软</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>

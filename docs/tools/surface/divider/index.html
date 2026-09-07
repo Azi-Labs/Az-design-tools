@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分割线 · 质感 · Az-design</title>
+  <meta name="description" content="分割线只问一件事：看得见吗。WCAG 1.4.11 的 3:1 管的是有意义的界面部件，装饰性分隔线不在其列。浅色深色两套底各自要多深的线，这一页算给你，半透明的线换成实色。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/divider/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="分割线：看得见吗">
+  <meta property="og:description" content="不拿 3:1 卡装饰性分隔线，只问看得见吗。两套底各算各的。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/divider/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 材质</p>
+        <h1>分割线</h1>
+        <p class="post-lead">
+          分割线只问一件事：<strong>看得见吗</strong>。不拿 3:1 卡它，
+          也不能淡到等于没画。浅色深色两套底，各自要多深的线，算出来写成实色。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>为什么不是 3:1</h2>
+
+        <p>
+          WCAG 1.4.11 要求 3:1 的是<strong>有意义的界面部件</strong>：按钮的边界、输入框的框、图标。
+          规范原文把「纯装饰」和「不影响理解」的东西明确排除在外，段落之间那条分隔线就是这一类。
+          拿 3:1 卡它，只会逼出一排黑线。
+        </p>
+
+        <p>
+          但它也不能淡到看不见，看不见的线不如不画。这个站的门槛是 <b data-fact="edge-min"></b>:1，
+          跟配色工作台判分隔线用的同一个数。这是建议不是规范，界面上就这么标。
+          按这个数，黑线压白至少 α = <b data-fact="dv-min-black-white"></b>；
+          常见的 <code>rgba(0,0,0,.08)</code> 成色 <b data-fact="dv-black8-white"></b>，
+          对白只有 <b data-fact="dv-black8-ratio"></b>，差一点。
+          这个站自己的 <code>--border</code> 在白底上 <b data-fact="dv-site-border"></b>，
+          深色那套在 <code>#101116</code> 上 <b data-fact="dv-site-border-dark"></b>，都过了。
+        </p>
+
+        <h2>动手</h2>
+
+        <div class="demo" data-demo="divider">
+          <p class="demo-title">两套底上的同一条线</p>
+        </div>
+
+        <h2>深色下</h2>
+
+        <p>
+          深色底上的线是白的半透明，最小 α 跟浅色不一样：白线压 <code>#101116</code> 至少
+          <b data-fact="dv-min-white-dark"></b>。两套各算各的，导出的 CSS 已经是两个实色，
+          深色规则成对写好了。别把浅色那个 α 抄过去，也别用同一个 hex。
+        </p>
+
+        <h2>线，还是留白</h2>
+
+        <p>
+          能用留白分开的就别画线，这条是口味，不是数。但有一个能算的部分：一条线占的是视觉上的一次打断，
+          留白占的是空间。列表项之间、表格行之间这种密集重复的地方，线比留白省地方；
+          段落和区块之间，留白通常够了。这一页不替你定，只保证你画的那条线看得见。
+        </p>
+
+        <div class="post-caveat">
+          <p><b>口径。</b>成色按 CSS Compositing 的 source-over 在 sRGB 编码值上算，
+          对比度按 WCAG 2.1 的公式。<b data-fact="edge-min"></b>:1 这个门槛是这个站的建议，
+          出处是「看得见」的经验值，不是规范里的数。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../shadow/">阴影<span>同一把尺子</span></a>
+          <a class="pa-link" href="../../contrast/">配色工作台<span>边框那一档在那边也只问看得见吗</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>

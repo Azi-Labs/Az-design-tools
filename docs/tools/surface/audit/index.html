@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>令牌体检 · 质感 · Az-design</title>
+  <meta name="description" content="粘一段 CSS，数一数圆角、阴影、透明度、z-index、字号、颜色各有几种。不判好不好看，只报有几种：一个站的圆角有十一种，问题不在哪一种，在十一。顺手把散值收成变量的草稿给你。">
+  <link rel="canonical" href="https://design.azi36.com/tools/surface/audit/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Az-design">
+  <meta property="og:title" content="令牌体检：你有几种圆角">
+  <meta property="og:description" content="粘一段 CSS，数一数圆角、阴影、颜色各有几种。不判好看，只报数。">
+  <meta property="og:url" content="https://design.azi36.com/tools/surface/audit/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script src="https://azi36.com/assets/hit.js" data-site="design" defer></script>
+  <link rel="stylesheet" href="../../../assets/style.css?v=2">
+  <link rel="stylesheet" href="../../../assets/brand.css?v=1">
+  <link rel="stylesheet" href="../../../assets/post.css?v=2">
+  <link rel="stylesheet" href="../surface.css?v=1">
+  <script src="../../../assets/site.js?v=1" defer></script>
+  <link rel="icon" href="../../../assets/favicon.svg">
+</head>
+<body>
+
+  <div class="bg-decor">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="dots"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../../">
+        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lm-curve" d="M13 35C13 21 31 27 31 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="34.5" cy="33.5" r="3.6" fill="#ffb02e"/></svg></span>
+        <span class="brand-name">Az-<b>design</b></span>
+      </a>
+      <nav class="site-nav">
+        <a href="../../../">首页</a>
+        <a href="../../contrast/">配色</a>
+        <a href="../../brands/">色板</a>
+        <a href="../../cjk-type/">排版</a>
+        <a href="../" class="active">质感</a>
+        <a href="../../../posts/">专栏</a>
+      </nav>
+      <div class="nav-side">
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="../../../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container sf-wide">
+
+    <article class="sf-layout">
+
+      <nav class="sf-nav" aria-label="质感目录" data-surface-nav></nav>
+
+      <div class="post-main">
+
+      <div class="post-head">
+        <p class="post-kicker">质感 · 令牌</p>
+        <h1>令牌体检</h1>
+        <p class="post-lead">
+          粘一段 CSS，数一数圆角、阴影、透明度、z-index、字号、颜色各有<strong>几种</strong>。
+          不判好不好看，只报数。一个站的圆角有十一种，问题不在哪一种，在十一。
+        </p>
+      </div>
+
+      <div class="post-body">
+
+        <h2>为什么只数不判</h2>
+
+        <p>
+          生成出来的界面有个通病：每个组件各写各的。卡片 12px、小卡片 10px、按钮 8px、大按钮 9px，
+          单看每一个都没错，合在一起就是没有刻度。这种问题肉眼看不出来，
+          因为你一次只看一个组件；数出来就很明显。
+        </p>
+
+        <p>
+          所以这一页做的事很窄：把 CSS 里的散值按类别归堆，报每一类有几种、各出现几次，
+          超过一套刻度通常的档数就点出来。门槛是这个站的建议：圆角 5 档、阴影 4 档、字号 8 档以内，
+          Tailwind、Ant、Material 的刻度都在这个范围里。不是规范，界面上也这么标。
+        </p>
+
+        <h2>动手</h2>
+
+        <p>
+          粘一个组件文件或者整份样式表。已经写成 <code>var()</code> 的不算散值，注释里的不算。
+          「试一段样例」是一份典型的生成出来的 CSS，先看看它会被数出什么。
+        </p>
+
+        <div class="demo" data-demo="audit">
+          <p class="demo-title">数一数，各有几种</p>
+        </div>
+
+        <h2>顺手点名的几条</h2>
+
+        <ul>
+          <li><strong>禁用态用了 opacity。</strong>半透明叠在不同底上成色不可控，禁用态该用实色，
+            配色工作台会算。这条判 fail，不是 warn。</li>
+          <li><strong>outline: none。</strong>键盘用户靠焦点环知道自己在哪，删掉就是断路。
+            要改样式改颜色和 offset，别删。</li>
+          <li><strong>四位数的 z-index。</strong>9999 的意思是「我也不知道该压在谁上面」。
+            层级定成刻度，每一档对应一类东西。</li>
+          <li><strong>一个自定义属性都没有。</strong>颜色全是散值，深色模式就没地方下手。</li>
+        </ul>
+
+        <h2>收成变量</h2>
+
+        <p>
+          底下导出的是一份草稿：每一类按数值排好，起了编号名。它不替你合并，
+          但挨得很近的两个值（10px 和 12px、.45 和 .5）多半该合成一个，看一眼就能定。
+          名字改成你自己的，就能当 <code>:root</code> 用了。
+        </p>
+
+        <div class="post-caveat">
+          <p><b>解析的边界。</b>按「选择器 { 声明 }」逐块扫，@media 里的块也扫得到，
+          但预处理器的语法（嵌套、mixin、变量插值）不认，先编译成 CSS 再粘。
+          颜色只认 hex、rgb、hsl、oklch、oklab 和 color()，命名色（red、gray）不数，
+          因为那多半是随手写的，本来就该换掉。</p>
+        </div>
+
+      </div>
+      </div>
+
+      <aside class="post-aside">
+        <div class="pa-box" hidden>
+          <div class="pa-head"><span class="pa-title">这一页</span><span class="pa-prog" data-progress>0%</span></div>
+          <div class="pa-bar"><i data-progress-bar></i></div>
+          <nav class="pa-list" data-toc aria-label="目录"></nav>
+        </div>
+        <div class="pa-box">
+          <div class="pa-head"><span class="pa-title">顺手打开</span></div>
+          <a class="pa-link" href="../radius/">圆角<span>数出来太多种，去那边定一套刻度</span></a>
+          <a class="pa-link" href="../../contrast/">配色工作台<span>颜色收成变量之后，两套主题在那边算</span></a>
+        </div>
+      </aside>
+
+    </article>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="site-logo" href="https://azi36.com">
+          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
+          <span class="wordmark">Azi<b>36</b></span>
+        </a>
+        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <a href="../../../">Az-design 首页</a>
+          <a href="../">质感总览</a>
+          <a href="../../contrast/">配色工作台</a>
+          <a href="../../cjk-type/">中文排版体检</a>
+        </div>
+        <div class="footer-col">
+          <a href="https://azi36.com">Azi36 主站</a>
+          <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-meta">
+      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <a class="meta-top" href="#">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="../../contrast/color.js?v=3"></script>
+  <script src="../../contrast/palette.js?v=3"></script>
+  <script src="../surface.js?v=1"></script>
+  <script src="../nav.js?v=1"></script>
+  <script src="../app.js?v=1"></script>
+  <script src="../../../assets/post.js?v=2"></script>
+</body>
+</html>
