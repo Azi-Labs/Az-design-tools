@@ -285,6 +285,34 @@ console.log('\n扫一遍色相：自动配色得对各种主色都配得出达�
   ok('扫完没有抛错', errors.length === 0, errors.join(' | '));
 }
 
+console.log('\n首页试色与工作台交接');
+{
+  const source = fs.readFileSync(path.join(DIR, '..', '..', 'index.html'), 'utf8');
+  const home = new JSDOM(source, { runScripts: 'outside-only', url: 'https://design.azi36.com/?c=f08' });
+  const view = home.window, page = view.document;
+  view.eval(fs.readFileSync(path.join(DIR, 'color.js'), 'utf8'));
+  const script = page.querySelector('script[src*="contrast/color.js"]').nextElementSibling;
+  view.eval(script.textContent);
+  const field = page.getElementById('hex');
+  const buttons = [...page.querySelectorAll('#tones button')];
+  ok('短主色可直接分享', field.value === '#FF0088');
+  ok('每一档显示真实编号', buttons.map(b => b.textContent).join() === view.AzColor.STEPS.map(s => s.k).join());
+  field.value = 'xyz';
+  field.dispatchEvent(new view.Event('blur'));
+  ok('非法主色有提醒', !page.getElementById('inkError').hidden);
+  page.querySelector('[data-seed="#2463e8"]').click();
+  const scale = view.AzColor.makeScale(view.AzColor.parseHex('#2463e8'));
+  ok('更新后的色阶跟工作台完全相同', buttons.length === scale.length &&
+    scale.every(({hex}, i) => buttons[i].dataset.hex.toLowerCase() === hex));
+  ok('点工具和主操作都会携带所选颜色', ['carry', 'palette'].every(id =>
+    page.getElementById(id).href === 'https://design.azi36.com/tools/contrast/?c=2463e8'));
+  let copied;
+  view.navigator.clipboard = { writeText: async value => { copied = value; } };
+  page.querySelector('#tones [data-anchor]').click();
+  ok('主色可复制', copied === '#2463E8');
+  home.window.close();
+}
+
 function hexFromOklch(l, c, h) {
   const rgb = w.AzColor.oklchToRgb({ l: l, c: c, h: h });
   return w.AzColor.toHex(rgb);
