@@ -88,7 +88,7 @@ antd 文档那种三栏：左栏专题导航、中间正文、右栏目录。**�
 
 ## 共享资源来自主站
 
-`docs/assets/style.css`、`site.js`、`img/avatar.png` 是从 `Azi36/Azi36`
+`docs/assets/style.css`、`site.js`、`img/avatar.png` 是从 `Azi-Labs/Azi36`
 主站仓库复制过来的，不是软链。主站那边改了要手动同步过来，同步完记得
 把两边的 `?v=` 都加一。
 
