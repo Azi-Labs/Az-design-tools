@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Az-design · 配色、排版与质感</title>
-  <meta name="description" content="用主色生成 11 级色阶，检查对比度，试排中文，制作 CSS 材质。">
+  <meta name="description" content="从一张色卡生成 11 级色阶，试读浅底和深底上的中文，检查文字对比度，导出主题变量。">
   <link rel="canonical" href="https://design.azi36.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Az-design">
   <meta property="og:title" content="Az-design · 配色、排版与质感">
-  <meta property="og:description" content="用主色生成 11 级色阶，检查对比度，试排中文，制作 CSS 材质。">
+  <meta property="og:description" content="从一张色卡生成 11 级色阶，试读浅底和深底上的中文，检查文字对比度，导出主题变量。">
   <meta property="og:url" content="https://design.azi36.com/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
@@ -24,109 +24,296 @@
   <script src="assets/site.js?v=1" defer></script>
   <link rel="icon" href="assets/favicon.svg?v=1">
   <style>
-    main.container { padding-top: clamp(32px, 6vw, 76px); }
-    .ink { display: grid; grid-template-columns: .88fr 1.18fr; align-items: center; gap: clamp(24px, 4vw, 68px); }
-    .ink button, .ink input { font: inherit; color: inherit; background: none; border: 0; }
-    .ink button, .ink input[type="color"] { cursor: pointer; }
-    .ink :focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
-    .ink-label, .press { font: 600 12px/1.5 ui-monospace, monospace; letter-spacing: .13em; color: var(--brand); }
-    .ink-label { display: flex; align-items: center; gap: 12px; }
-    .ink-label::before { content: ""; width: 34px; height: 2px; background: var(--brand); }
-    .ink h1 { font-size: clamp(44px, 5.3vw, 68px); line-height: 1.15; letter-spacing: -.05em; margin: 16px 0; }
-    .ink h1 span { color: var(--brand); }
-    .ink-copy > p { color: var(--text-2); margin-bottom: 24px; }
-    .ink-form, .ink-field, .ink-samples, .tones, .plate-info, .collection-title, .read-link { display: flex; align-items: center; }
-    .ink-form { gap: 12px; flex-wrap: wrap; }
-    .ink-field { height: 48px; gap: 10px; padding: 0 14px 0 8px; box-shadow: var(--shadow-card); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-    .ink-field:focus-within { border-color: var(--brand); }
-    .ink-field input[type="text"] { width: 8ch; font: 600 16px ui-monospace, monospace; letter-spacing: .04em; outline: none; }
-    .ink-field input[type="color"] { display: block; width: 32px; height: 32px; padding: 0; border-radius: var(--radius); background: var(--seed, var(--brand)); }
+    /* 主页的标题与操作色跟着工作台选出的可读色阶走。 */
+    main.container {
+      --ink: var(--light-link, var(--brand));
+      --action: var(--light-brand-fill, var(--brand));
+      --action-text: var(--light-brandText, white);
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --song: Georgia, "Songti SC", STSong, SimSun, serif;
+      padding-block: clamp(28px, 4vw, 54px) 72px;
+    }
+    :root[data-theme="dark"] main.container {
+      --ink: var(--dark-link, var(--brand));
+      --action: var(--dark-brand-fill, var(--brand));
+      --action-text: var(--dark-brandText, var(--bg));
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) main.container {
+        --ink: var(--dark-link, var(--brand));
+        --action: var(--dark-brand-fill, var(--brand));
+        --action-text: var(--dark-brandText, var(--bg));
+      }
+    }
+    .site-header .logo-mark { width: 36px; height: 36px; }
+    .site-header .brand-name { font-size: 18px; }
+    .nav-gh img { border-radius: var(--radius); }
+    main :is(button, input, textarea) { font: inherit; color: inherit; background: none; border: 0; }
+    main :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    main a { text-decoration: none; color: inherit; }
+    main a:hover { color: var(--ink); }
+    main h2 { margin: 0; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.35; }
+    .chapter { margin-top: clamp(44px, 6vw, 76px); scroll-margin-top: 85px; }
+    .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hero-ink { display: grid; grid-template-columns: 43fr 57fr; align-items: center; gap: 20px; }
+    .hero-ink h1 { font-size: clamp(44px, 5.4vw, 70px); line-height: 1.2; letter-spacing: -.025em; }
+    .hero-ink h1 em {
+      display: block; font-family: var(--song); font-style: normal; font-weight: 800;
+      color: var(--ink); transition: color .25s var(--ease);
+    }
+    .intro p { color: var(--text-2); margin: 18px 0 24px; line-height: 1.85; font-size: 16px; }
+    .ink-form, .ink-field { display: flex; align-items: center; gap: 12px; }
+    .ink-field {
+      height: 50px; padding: 0 14px 0 8px; box-shadow: var(--shadow-card);
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    }
+    .ink-field:focus-within { border-color: var(--ink); }
+    .ink-field input[type="text"] { width: 8ch; font: 600 16px var(--mono); letter-spacing: .04em; outline: none; }
+    .ink-field input[type="color"] { width: 32px; height: 32px; cursor: pointer; padding: 0; border-radius: var(--radius); }
     .ink-field input::-webkit-color-swatch-wrapper { padding: 0; }
     .ink-field input::-webkit-color-swatch { border: none; border-radius: var(--radius); }
     .ink-field input::-moz-color-swatch { border: none; border-radius: var(--radius); }
-    .ink-form .btn { height: 48px; border-radius: var(--radius-lg); padding-inline: 18px; }
-    .ink-samples { gap: 12px; margin-top: 18px; }
-    .ink-samples button { display: grid; place-items: center; width: 32px; height: 36px; }
-    .ink-samples button::after { content: ""; width: 26px; height: 26px; background: var(--tone); border-radius: 50%; transition: transform .25s var(--ease); }
-    .ink-samples button[aria-pressed="true"]::after { outline: 1px solid var(--text); outline-offset: 3px; }
-    .ink-samples button:hover::after { transform: scale(1.1); }
-    .ink-error { margin: 8px 0 0; color: var(--text); font-size: 14px; }
-    .print { margin: 0; min-width: 0; }
-    .plate { overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
-    .plate svg { display: block; width: 100%; height: auto; background: var(--brand-light); }
-    .plate svg * { transition: fill .42s var(--ease), stroke .42s var(--ease); }
-    .tones { height: clamp(44px, 5vw, 58px); background: var(--bg); }
-    .tones button { flex: 1; min-width: 0; height: 100%; position: relative; background: var(--tone); color: var(--on); font: 600 11px ui-monospace, monospace; transition: flex-grow .3s var(--ease), background-color .4s var(--ease); }
-    .tones button[data-anchor]::after { content: ""; position: absolute; bottom: 14%; left: 45%; width: 10%; height: 3px; background: currentColor; border-radius: var(--radius); }
-    .tones button:is(:hover, :focus-visible) { flex-grow: 1.35; outline: 2px solid currentColor; outline-offset: -4px; }
-    .plate-info { justify-content: space-between; padding-top: 14px; color: var(--text-2); gap: 10px; font-size: 13px; }
-    .plate-info output { font-variant-numeric: tabular-nums; }
-    .press { font-size: 11px; }
-    .collection { margin-top: clamp(30px, 4vw, 60px); }
-    .collection-title, .read-link { justify-content: space-between; gap: 20px; }
-    .collection h2 { font-size: 24px; letter-spacing: -.02em; }
-    .collection-title { margin-bottom: 20px; }
-    .collection-title a { color: var(--brand); font-size: 14px; }
-    .instruments { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; }
-    .instruments a, .read-link { color: var(--text); text-decoration: none; }
-    .instruments b { display: flex; justify-content: space-between; margin: 14px 0 4px; font-size: 17px; }
-    .instruments b::after, .read-link::after { content: "↗"; color: var(--brand); }
-    .instruments p, .read-link span { font-size: 14px; color: var(--text-2); }
-    .sample { display: grid; place-content: center; height: 118px; border-radius: var(--radius-lg); overflow: hidden; background: var(--brand-light); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-    .instruments a:is(:hover,:focus-visible) .sample { transform: translateY(-5px); box-shadow: var(--shadow-card); }
-    .sample i { display: block; }
-    .fan { background: var(--t200, var(--brand-light)); }
-    .fan i { width: 43px; height: 76px; border-radius: var(--radius); background: var(--t800); transform: rotate(26deg); box-shadow: var(--shadow-float); }
-    .fan i::before, .fan i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; transform-origin: 50% 90%; }
-    .fan i::before { background: var(--t600); transform: rotate(-26deg); }
-    .fan i::after { background: var(--t400); transform: rotate(-52deg); }
-    .tiles { grid-template-columns: repeat(3, 32px); gap: 4px; background: var(--bg-hover); }
-    .tiles i { height: 32px; border-radius: var(--radius); background: var(--tone); }
-    .glyphs { display: flex; align-items: center; justify-content: center; background: var(--text); color: var(--bg); font: bold 54px/1 Georgia, "Songti SC", serif; letter-spacing: -.05em; }
-    .glyphs small { font: 400 40px Georgia, serif; margin-left: .2em; }
-    .finish { background: var(--grad-warm); }
-    .finish i { width: 90px; height: 68px; border: 1px solid var(--blob-a); background: linear-gradient(125deg, var(--blob-a), transparent); box-shadow: var(--shadow-float); border-radius: var(--radius-lg); transform: rotate(-12deg); }
-    .read-link { border-top: 1px solid var(--border); padding-block: 20px; font-size: 17px; }
-    .proof { margin-top: 26px; font-size: 14px; color: var(--text-2); }
-    .proof summary { width: fit-content; font-weight: 600; color: var(--brand); cursor: pointer; }
-    .proof > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,360px),1fr)); gap: 22px 40px; margin-top: 24px; }
+    .ink-form .btn {
+      justify-content: center; height: 50px; border-radius: var(--radius-lg); padding-inline: 19px;
+      background: var(--action); color: var(--action-text); box-shadow: var(--shadow-card); white-space: nowrap;
+    }
+    .ink-form .btn:hover { color: var(--action-text); transform: translateY(-2px); box-shadow: var(--shadow-float); }
+    .ink-error { margin-top: 8px; color: var(--text-2); font-size: 14px; }
+    .jump { display: inline-flex; gap: 8px; align-items: center; margin-top: 18px; color: var(--text-2); font-size: 14px; }
+
+    /* 卡片在铆钉附近互相遮挡。按钮的中心留在露出的卡面，纸张和高光延伸到轴心。 */
+    .fan {
+      position: relative; isolation: isolate; aspect-ratio: 1.46; container-type: inline-size;
+      --pivot-x: 41%; --pivot-y: 83%; --width: 20cqw;
+    }
+    .fan::before, .fan::after {
+      content: ""; position: absolute; inset: -9% -3% -8%; z-index: -1; pointer-events: none;
+      mask-image: radial-gradient(ellipse closest-side, black 24%, transparent);
+    }
+    .fan::before {
+      background-color: color-mix(in srgb, var(--t400) 42%, transparent);
+      transition: background-color .6s var(--ease);
+    }
+    .fan::after {
+      mask-image: radial-gradient(ellipse closest-side, transparent 35%, black 78%, transparent);
+      background: radial-gradient(circle, var(--ink) .8px, transparent 1px) center / 12px 12px;
+      opacity: .16;
+    }
+    .dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink); pointer-events: none; }
+    .needle { transition: transform .55s cubic-bezier(.28,.82,.26,1.08), opacity .22s, color .3s; }
+    .leaf {
+      position: absolute; left: calc(var(--pivot-x) - var(--width) / 2); top: calc(var(--pivot-y) - 51cqw);
+      width: var(--width); height: 34cqw; border-radius: 2cqw 2cqw 10cqw 10cqw;
+      transform-origin: 50% 51cqw; transform: rotate(var(--angle)) translateY(var(--lift, 0px));
+      transition: transform .46s cubic-bezier(.23,.78,.29,1.35); overflow: visible;
+    }
+    .leaf::before, .leaf::after {
+      content: ""; position: absolute; inset: 0 0 auto; height: 61cqw; box-sizing: border-box; border-radius: inherit;
+    }
+    .leaf::before {
+      box-shadow: var(--shadow-float), 0 .55cqw 0 color-mix(in srgb, var(--tone) 65%, black);
+      transition: box-shadow .4s var(--ease);
+      background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--tone) 22%, white) 0%,
+        color-mix(in srgb, var(--tone) 37%, white) 27%,
+        color-mix(in srgb, var(--tone) 64%, white) 27%,
+        color-mix(in srgb, var(--tone) 79%, white) 44%,
+        var(--tone) 44% 61%,
+        color-mix(in srgb, var(--tone) 83%, black) 61% 78%,
+        color-mix(in srgb, var(--tone) 66%, black) 78% 100%);
+    }
+    .leaf::after {
+      border: 1px solid rgb(255 255 255 / 65%);
+      background:
+        linear-gradient(118deg, transparent 39%, rgb(255 255 255 / 44%) 49%, transparent 59%) 140% 0 / 320% 100% no-repeat,
+        linear-gradient(115deg, rgb(255 255 255 / 54%), transparent 38%, transparent 69%, rgb(255 255 255 / 16%));
+      box-shadow: inset .15cqw .4cqw .45cqw rgb(255 255 255 / 64%), inset -.18cqw -.22cqw .4cqw rgb(255 255 255 / 18%);
+      transition: background-position .7s var(--ease);
+    }
+    .leaf span { position: absolute; z-index: 1; top: 3cqw; inset-inline: 0; color: color-mix(in srgb, var(--tone) 30%, black); font: 800 4.4cqw/1.35 var(--song); }
+    .leaf small { display: block; font: 500 2.05cqw/1.65 var(--mono); letter-spacing: .04em; }
+    .leaf[aria-pressed="true"] { --lift: -2.65cqw; }
+    .leaf[aria-pressed="true"]::before {
+      box-shadow: var(--shadow-float), 0 .55cqw 0 color-mix(in srgb, var(--tone) 65%, black),
+        0 0 3cqw color-mix(in srgb, var(--tone) 38%, transparent);
+    }
+    .leaf[aria-pressed="true"] span::after {
+      content: ""; display: block; margin: .5cqw auto 0; width: 5cqw; height: .5cqw;
+      border-radius: 10px; background: var(--tone);
+    }
+    .leaf:focus-visible { outline: none; }
+    .leaf:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .pin {
+      position: absolute; pointer-events: none;
+      left: var(--pivot-x); top: var(--pivot-y); transform: translate(-50%, -50%); width: 6.5cqw; aspect-ratio: 1;
+      border-radius: 50%; background: conic-gradient(white, silver, white, lightgray, white);
+      border: 1px solid white; box-shadow: var(--shadow-card), 0 .5cqw .9cqw rgb(0 0 0 / 24%);
+    }
+    .pin::after {
+      content: ""; position: absolute; inset: 28%; border-radius: inherit;
+      background: var(--ink); box-shadow: inset 0 .5cqw 1cqw rgb(0 0 0 / 45%);
+      transition: background-color .4s, transform .36s var(--ease);
+    }
+    .strip { margin-top: 36px; }
+    .strip .line { font-size: 14px; color: var(--text-2); margin-bottom: 12px; }
+    .strip b { font: 600 13px var(--mono); letter-spacing: .06em; color: var(--text); }
+    #formula { margin-right: auto; font: 12px var(--mono); }
+    .tones { display: flex; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); }
+    .tones button {
+      flex: 1; min-width: 0; height: clamp(58px, 7vw, 84px); position: relative;
+      background: var(--tone); color: var(--on); font: 600 13px var(--mono);
+      transition: flex-grow .24s var(--ease), background-color .35s var(--ease) var(--delay);
+    }
+    .tones button::after { content: attr(data-hex); display: block; font-size: 11px; font-weight: 400; margin-top: 6px; }
+    .tones button[data-anchor]::before {
+      content: ""; position: absolute; bottom: 10%; left: 42%; width: 16%; height: 3px;
+      background: currentColor; border-radius: var(--radius);
+    }
+    .tones button:is(:hover, :focus-visible) { flex-grow: 1.23; outline: 2px solid currentColor; outline-offset: -4px; }
+
+    /* 样张始终用工作台计算出的正文与页面底，独立切换试读模式。 */
+    .switch { display: flex; gap: 2px; background: var(--bg-hover); padding: 4px; border-radius: var(--radius-lg); }
+    .switch button { font-size: 14px; min-height: 32px; min-width: 56px; padding-inline: 10px; border-radius: var(--radius); color: var(--text-2); }
+    .switch button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: var(--shadow-card); font-weight: 600; }
+    .spread {
+      margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; align-items: stretch;
+      border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-card);
+    }
+    .spread svg { display: block; width: 100%; height: 100%; background: var(--t200, var(--brand-light)); }
+    .spread svg * { transition: fill .36s var(--ease), stroke .36s var(--ease), stop-color .5s var(--ease); }
+    .copy {
+      display: flex; flex-direction: column; gap: 12px; min-width: 0; justify-content: center;
+      padding: clamp(20px, 3.5vw, 40px); color: var(--body-text); background: var(--paper);
+    }
+    .copy h3 { font: 800 clamp(26px, 3vw, 36px)/1.35 var(--song); color: var(--headline); }
+    .copy textarea {
+      display: block; resize: vertical; width: 100%; min-height: 7.6em; line-height: 1.84;
+      font-size: 16px; padding: 0; border-radius: 0;
+    }
+    .copy textarea:focus-visible { outline-color: var(--headline); }
+    .copy .line { flex-wrap: wrap; gap: 6px; font: 12px/1.65 var(--mono); }
+    .copy .line button { color: var(--headline); text-decoration: underline; text-underline-offset: 4px; }
+    .copy .line button:focus-visible { outline-color: var(--headline); }
+    .note { color: var(--text-2); margin-top: 14px; font-size: 14px; }
+    .note a, .chapter .more { color: var(--ink); font-size: 14px; }
+    .chapter a:not(.tool):hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .instruments { margin: 20px 0; border-top: 1px solid var(--border); }
+    .tool {
+      display: grid; grid-template-columns: 60px 160px 1fr 26px; gap: 20px; align-items: center;
+      border-bottom: 1px solid var(--border); padding-block: 18px;
+    }
+    .tool b { font-size: 18px; }
+    .tool p { color: var(--text-2); }
+    .tool::after, .read-link::after { content: "↗"; color: var(--ink); font-size: 20px; transition: transform .26s var(--ease); }
+    .tool:hover::after, .read-link:hover::after { transform: translate(3px,-3px); }
+    .tool i { width: 56px; height: 48px; display: grid; place-items: center; border-radius: var(--radius); }
+    .swatches { background: linear-gradient(112deg, var(--t200) 32%, var(--t500) 32% 65%, var(--t800) 65%); }
+    .tiles { grid-template-columns: repeat(2, 1fr); gap: 3px; overflow: hidden; }
+    .tiles span { width: 100%; height: 100%; background: var(--tone); }
+    .glyph { font: bold 30px var(--song); color: var(--bg); background: var(--text); }
+    .glass { background: var(--grad-warm); }
+    .glass::after { content: ""; width: 56%; height: 56%; border-radius: var(--radius); background: rgb(255 255 255 / 30%); border: 1px solid rgb(255 255 255 / 60%); }
+    .proof { color: var(--text-2); font-size: 14px; }
+    .proof summary { width: fit-content; color: var(--ink); }
+    .proof > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 28px 40px; margin-top: 24px; }
     .proof h3 { color: var(--text); margin-bottom: 8px; }
     .proof p + p { margin-top: 6px; }
-    .read-link b { flex: 1; font-weight: 600; }
-    .read-link:hover b { color: var(--brand); }
-    @media (max-width: 900px) {
-      .ink { grid-template-columns: 1fr 1.2fr; gap: 24px; }
+    .notebook { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 80px); }
+    .notebook h2 { margin-bottom: 20px; }
+    .read-link { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .read-link, .next p { border-top: 1px solid var(--border); padding-block: 16px; }
+    .read-link span { font-size: 16px; font-weight: 600; text-wrap: balance; }
+    .read-link small { display: block; color: var(--text-2); font-size: 13px; font-weight: 400; margin-bottom: 4px; }
+    .next p { color: var(--text-2); text-wrap: pretty; }
+    .next b { color: var(--text); margin-right: 12px; }
+
+    /* 打开时各色卡都从同一个轴角出发。交互直接接管，避免等待开场结束。 */
+    @media (prefers-reduced-motion: no-preference) {
+      .fan:not(.engaged) .leaf {
+        animation: unfold 1.04s cubic-bezier(.25,.74,.22,1.13) calc(180ms + var(--delay)) backwards;
+      }
+      .fan:not(.engaged) .leaf::after {
+        animation: gloss .75s var(--ease) calc(720ms + var(--delay));
+      }
+      .fan:not(.engaged) .dial { animation: ink-in .65s var(--ease) .64s backwards; }
+      .leaf[aria-pressed="true"] span::after { animation: mark .45s var(--ease); }
+      .leaf:focus-visible::after { background-position: -40% 0, 0 0; }
+      .fan:has(.leaf:active) .pin::after { transform: scale(.6); }
+      .leaf:active { --lift: -.75cqw; transition-duration: .1s; }
+      .tones button { animation: ink-in .43s var(--ease) calc(.45s + 2 * var(--delay)) backwards; }
+      #sample.visible .ripples { animation: tide 2.4s ease-in-out 2; }
+      #sample.visible .sail { transform-origin: 354px 314px; animation: sail 2.4s ease-in-out 2; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .leaf:hover:not(:active) { --lift: -4.1cqw; }
+      .leaf:hover::after { background-position: -40% 0, 0 0; }
+    }
+    @keyframes unfold { from { transform: rotate(18deg) translateY(0); } }
+    @keyframes gloss { to { background-position: -40% 0, 0 0; } }
+    @keyframes ink-in { from { opacity: 0; } }
+    @keyframes mark { from { clip-path: inset(0 46%); } to { clip-path: inset(0); } }
+    @keyframes tide {
+      0%, 100% { opacity: .65; }
+      50% { opacity: 1; transform: translateX(10px); }
+    }
+    @keyframes sail {
+      24% { transform: translate(-2px, -3px) rotate(-3deg); }
+      68% { transform: translate(2px, 2px) rotate(2deg); }
+    }
+
+    @media (max-width: 920px) {
+      .ink-form { gap: 8px; }
       .ink-form .btn { padding-inline: 12px; }
-      .instruments { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .hero-ink { grid-template-columns: 45fr 55fr; }
+      .tones button::after { display: none; }
+      .spread { grid-template-columns: 46fr 54fr; }
+      .tool { grid-template-columns: 56px 136px 1fr 24px; gap: 12px; }
     }
     @media (max-width: 760px) {
-      .ink { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-      .ink h1 { font-size: clamp(36px, 8.7vw, 54px); margin-block: 12px; }
-      .ink-copy > p { font-size: 14px; margin-bottom: 16px; }
-      .ink-samples { margin-top: 12px; }
-      .ink-field { flex: 1; justify-content: center; }
-      .ink-form .btn { flex: 1; justify-content: center; white-space: nowrap; }
-      .instruments { gap: 22px 14px; }
-      .instruments b { font-size: 15px; }
-      .instruments p, .read-link span { font-size: 13px; }
-      .read-link { align-items: start; flex-direction: column; gap: 4px; position: relative; padding-right: 20px; }
-      .read-link::after { position: absolute; right: 0; }
-      .press { letter-spacing: .04em; }
-      .tones button { font-size: 10px; }
+      .hero-ink, .spread, .notebook { grid-template-columns: minmax(0, 1fr); }
+      .hero-ink { gap: 24px; }
+      .intro { text-align: center; }
+      .intro p { margin: 12px auto 16px; font-size: 14px; }
+      .ink-form { justify-content: center; }
+      .ink-form .btn { padding-inline: 16px; }
+      .jump { margin-top: 12px; font-size: 13px; }
+      .fan { width: min(98%, 450px); justify-self: center; }
+      .strip { margin-top: 24px; }
+      .strip .line, .strip b { font-size: 12px; }
+      .tones button { font-size: clamp(10px, 2.65vw, 12px); }
+      .spread svg { height: auto; }
+      .note { display: block; }
+      .note a { display: inline-block; margin-top: 8px; }
+      .tool { grid-template-columns: 56px 1fr 20px; gap: 3px 14px; }
+      .tool i, .tool::after { grid-row: 1 / 3; }
+      .tool::after { grid-column: 3; }
+      .tool b { font-size: 16px; }
+      .tool p { font-size: 14px; grid-column: 2; }
+    }
+    @media (max-width: 730px) {
+      #formula { display: none; }
+      .site-header .container { gap: 8px; padding-inline: 12px; }
+      .site-header .brand-name { display: none; }
+      .site-nav { position: static; transform: none; }
+      .site-nav a { padding-inline: clamp(4px, calc(5vw - 14px), 12px); }
+      .nav-side { gap: 4px; }
+    }
+    @media (max-width: 430px) {
+      .site-header .logo-mark { width: 30px; height: 30px; }
+      .site-header .container { gap: 4px; padding-inline: 8px; }
+      .site-nav a { padding-inline: clamp(3px, calc(7vw - 19px), 8px); }
+      .hero-ink h1 { font-size: clamp(36px, 10.4vw, 44px); }
+      .ink-form .btn { padding-inline: 11px; }
+      .ink-field { padding-inline: 6px 9px; gap: 8px; }
+      .copy .line { font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ink *, .sample { transition: none !important; }
+      main *, main *::before, main *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
-
-  <div class="bg-decor">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="dots"></div>
-  </div>
 
   <header class="site-header">
     <div class="container">
@@ -135,7 +322,7 @@
         <span class="brand-name">Az-<b>design</b></span>
       </a>
       <nav class="site-nav">
-        <a href="./" class="active">首页</a>
+        <a href="./" class="active" aria-current="page">首页</a>
         <a href="tools/contrast/">配色</a>
         <a href="tools/brands/">色板</a>
         <a href="tools/cjk-type/">排版</a>
@@ -147,99 +334,139 @@
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="assets/img/avatar.png" alt="Azi36"></a>
+        <a class="nav-gh" href="https://azi36.com" aria-label="Azi36 主站"><img src="assets/azi36.svg?v=1" alt="Azi36"></a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="ink" aria-label="试色">
-      <div class="ink-copy">
-        <div class="ink-label">AZ-DESIGN</div>
-        <h1>从一种颜色<br>到<span>整套配色。</span></h1>
-        <p>选个主色，在同一幅画里看清 11 级明暗。</p>
-        <div class="ink-form">
-          <div class="ink-field">
-            <input type="color" id="seed" aria-label="选择主色" value="#016c73">
-            <input type="text" id="hex" value="#016C73" aria-label="主色 HEX 值" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="inkError">
+    <section aria-label="在线试色">
+      <div class="hero-ink">
+        <div class="intro">
+          <h1>选一种颜色，<em>试一页中文。</em></h1>
+          <p>点色卡或输入主色，生成 11 级色阶。<br>在插画里看层次，换个底色试读中文。</p>
+          <div class="ink-form">
+            <div class="ink-field">
+              <input type="color" id="seed" aria-label="选择主色" value="#016c73">
+              <input type="text" id="hex" value="#016C73" aria-label="主色 HEX 值" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="inkError">
+            </div>
+            <a id="carry" href="tools/contrast/?c=016c73" class="btn">进入配色台 <span class="btn-arrow">→</span></a>
           </div>
-          <a id="carry" href="tools/contrast/?c=016c73" class="btn btn-primary">进入配色台 <span class="btn-arrow">→</span></a>
+          <div id="inkError" class="ink-error" role="status" hidden>请填写 3 位或 6 位十六进制色值。</div>
+          <a class="jump" href="#sample">查看中文样张 <span aria-hidden="true">↓</span></a>
         </div>
-        <div id="inkError" class="ink-error" role="status" hidden>请填写 3 位或 6 位十六进制色值。</div>
-        <div class="ink-samples" aria-label="常用色">
-          <button type="button" style="--tone:#016c73" data-seed="#016c73" title="松石 #016c73" aria-label="松石"></button>
-          <button type="button" style="--tone:#2463e8" data-seed="#2463e8" title="群青 #2463e8" aria-label="群青"></button>
-          <button type="button" style="--tone:#894fc3" data-seed="#894fc3" title="紫罗兰 #894fc3" aria-label="紫罗兰"></button>
-          <button type="button" style="--tone:#de4568" data-seed="#de4568" title="蔷薇 #de4568" aria-label="蔷薇"></button>
-          <button type="button" style="--tone:#ea742b" data-seed="#ea742b" title="橘橙 #ea742b" aria-label="橘橙"></button>
-          <button type="button" style="--tone:#839334" data-seed="#839334" title="橄榄 #839334" aria-label="橄榄"></button>
+        <div class="fan" role="group" aria-label="选一张色卡作为主色">
+          <svg class="dial" viewBox="0 0 584 400" aria-hidden="true">
+            <g transform="translate(239.44 332)" fill="none" stroke="currentColor">
+              <path d="M-227 -261.2 A346 346 0 0 1 343.4 -42.2" stroke-width="8" stroke-dasharray="1 6" opacity=".42"/>
+              <path d="M-220.5 -253.5 A336 336 0 0 1 333.5 -41" opacity=".22"/>
+              <g id="needle" class="needle">
+                <circle cy="-346" r="9" opacity=".22" fill="currentColor"/>
+                <circle cy="-346" r="4.5" fill="currentColor" stroke="var(--bg)" stroke-width="2"/>
+              </g>
+            </g>
+          </svg>
+          <button class="leaf" type="button" style="--angle:77deg" data-seed="#ed971d"><span>琥珀<small>#ED971D</small></span></button>
+          <button class="leaf" type="button" style="--angle:54deg" data-seed="#ec5b36"><span>朱砂<small>#EC5B36</small></span></button>
+          <button class="leaf" type="button" style="--angle:31deg" data-seed="#e24f99"><span>蔷薇<small>#E24F99</small></span></button>
+          <button class="leaf" type="button" style="--angle:8deg" data-seed="#784cdb"><span>紫藤<small>#784CDB</small></span></button>
+          <button class="leaf" type="button" style="--angle:-15deg" data-seed="#2463e8"><span>群青<small>#2463E8</small></span></button>
+          <button class="leaf" type="button" style="--angle:-38deg" data-seed="#016c73"><span>松石<small>#016C73</small></span></button>
+          <span class="pin" aria-hidden="true"></span>
         </div>
       </div>
-      <figure class="print">
-        <div class="plate">
-          <svg viewBox="0 0 720 450" aria-label="用当前色阶绘制的山海日出" role="img">
-            <defs>
-              <linearGradient id="dawn" x2="0" y2="1">
-                <stop stop-color="var(--t200)"/><stop offset=".6" stop-color="var(--t50)"/>
-              </linearGradient>
-            </defs>
-            <rect width="720" height="450" fill="url(#dawn)"/>
-            <circle cx="485" cy="166" r="95" fill="var(--t50)"/>
-            <g stroke="var(--t50)" stroke-width="1" fill="none">
-              <circle cx="485" cy="166" r="106"/><circle cx="485" cy="166" r="115"/><circle cx="485" cy="166" r="124"/>
-            </g>
-            <g fill="var(--t900)">
-              <text x="43" y="85" font-size="50" font-family="STSong, SimSun, serif" letter-spacing="9">潮汐</text>
-              <text x="47" y="112" font-size="14" letter-spacing="5" font-family="Georgia,serif">TIDELINE</text>
-              <path d="M259 148q15-5 25 1q7-12 23-12q-17 6-21 17q-13-7-27-6m-27-18q10-4 16 0q3-8 16-10q-12 7-14 14q-10-5-18-4"/>
-            </g>
-            <path fill="var(--t300)" d="M0 204 90 176 168 211 268 174 333 180 430 138 480 158 572 96 634 125 720 74 V450H0Z"/>
-            <path fill="var(--t400)" d="M0 174 Q98 196 185 252 Q234 269 334 240 Q413 215 480 216 Q519 212 600 157 Q685 104 720 121 V450H0Z"/>
-            <path fill="var(--t600)" d="M720 140 Q625 178 585 215 T352 268 L710 295H720Z"/>
-            <path fill="var(--t200)" d="M0 266 H720 V450H0Z"/>
-            <path fill="var(--t500)" d="M0 175 Q135 216 205 247 T388 289 L0 306Z"/>
-            <path fill="var(--t700)" d="M0 202 Q123 243 152 271 T310 312 L0 319Z"/>
-            <path fill="var(--t800)" d="M720 235 Q658 256 601 287 Q548 320 509 319 T372 337 L720 349Z"/>
-            <path fill="var(--t900)" d="M0 260 Q76 273 138 320 Q175 347 242 350 T448 388 L0 389Z"/>
-            <path fill="var(--t950)" d="M0 278 Q95 319 125 354 Q173 395 260 395 Q366 395 464 367 Q564 339 600 320 T720 280 V450H0Z"/>
-            <g stroke="var(--t50)" stroke-linecap="round" fill="none">
-              <path d="M415 274h109m-52 4h69m-135 9h65m-44 5h125m-115 6h73m-42 4h54m-85 7h62m-37 8h24m-32 4h13M142 303h86m56 25h140m-92 22h106m-54 6h22M19 391h129m-88 10h216m-95 14h62m216-22h262m-186 10h78m-74 14h143" opacity=".7"/>
+      <div class="strip">
+        <div class="line"><b>OKLCH 色阶</b><span id="formula"></span><output id="notice">点色阶复制 HEX</output></div>
+        <div id="tones" class="tones" role="group" aria-label="复制色阶"></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="sample" aria-labelledby="sampleTitle">
+      <div class="line">
+        <h2 id="sampleTitle">中文试读</h2>
+        <div class="switch" role="group" aria-label="切换样张底色">
+          <button type="button" data-paper="light" aria-pressed="true">浅底</button>
+          <button type="button" data-paper="dark" aria-pressed="false">深底</button>
+        </div>
+      </div>
+      <div class="spread">
+        <svg viewBox="0 0 720 450" preserveAspectRatio="xMinYMid slice" aria-label="用当前色阶绘制的海湾落日" role="img">
+          <defs>
+            <linearGradient id="dawn" x2="0" y2="1">
+              <stop stop-color="var(--t200)"/><stop offset=".6" stop-color="var(--t50)"/>
+            </linearGradient>
+          </defs>
+          <rect width="720" height="450" fill="url(#dawn)"/>
+          <circle cx="485" cy="166" r="95" fill="var(--t50)"/>
+          <g stroke="var(--t50)" stroke-width="1" fill="none">
+            <circle cx="485" cy="166" r="106"/><circle cx="485" cy="166" r="115"/><circle cx="485" cy="166" r="124"/>
+          </g>
+          <g fill="var(--t900)">
+            <text x="43" y="85" font-size="50" font-family="STSong, SimSun, serif" letter-spacing="9">潮汐</text>
+            <text x="47" y="112" font-size="14" letter-spacing="5" font-family="Georgia,serif">TIDELINE</text>
+            <path d="M259 148q15-5 25 1q7-12 23-12q-17 6-21 17q-13-7-27-6m-27-18q10-4 16 0q3-8 16-10q-12 7-14 14q-10-5-18-4"/>
+          </g>
+          <path fill="var(--t300)" d="M0 204 90 176 168 211 268 174 333 180 430 138 480 158 572 96 634 125 720 74 V450H0Z"/>
+          <path fill="var(--t400)" d="M0 174 Q98 196 185 252 Q234 269 334 240 Q413 215 480 216 Q519 212 600 157 Q685 104 720 121 V450H0Z"/>
+          <path fill="var(--t600)" d="M720 140 Q625 178 585 215 T352 268 L710 295H720Z"/>
+          <path fill="var(--t200)" d="M0 266 H720 V450H0Z"/>
+          <path fill="var(--t500)" d="M0 175 Q135 216 205 247 T388 289 L0 306Z"/>
+          <path fill="var(--t700)" d="M0 202 Q123 243 152 271 T310 312 L0 319Z"/>
+          <path fill="var(--t800)" d="M720 235 Q658 256 601 287 Q548 320 509 319 T372 337 L720 349Z"/>
+          <path fill="var(--t900)" d="M0 260 Q76 273 138 320 Q175 347 242 350 T448 388 L0 389Z"/>
+          <path fill="var(--t950)" d="M0 278 Q95 319 125 354 Q173 395 260 395 Q366 395 464 367 Q564 339 600 320 T720 280 V450H0Z"/>
+          <g stroke="var(--t50)" stroke-linecap="round" fill="none">
+            <path class="ripples" d="M415 274h109m-52 4h69m-135 9h65m-44 5h125m-115 6h73m-42 4h54m-85 7h62m-37 8h24m-32 4h13M142 303h86m56 25h140m-92 22h106m-54 6h22M19 391h129m-88 10h216m-95 14h62m216-22h262m-186 10h78m-74 14h143" opacity=".7"/>
+            <g class="sail">
               <path d="M335 313h37l-6 4h-25Z M355 310v-27" fill="var(--t950)" stroke="var(--t950)" stroke-width="2"/>
               <path d="M351 288l-13 21h13Z M358 290l9 19h-9Z" fill="var(--t50)"/>
             </g>
-          </svg>
-          <div id="tones" class="tones" role="group" aria-label="复制色阶"></div>
+          </g>
+        </svg>
+        <div class="copy" id="paper">
+          <h3>海湾手记</h3>
+          <textarea id="passage" rows="4" spellcheck="false" aria-label="试读正文，可直接改写" aria-describedby="readerHint">太阳绕到山后，海湾里的船陆续回港。风从远处吹来，水面铺开一道道浅色的纹路。等最后一盏灯亮起，潮水刚好漫过石阶。</textarea>
+          <div class="line">
+            <output id="scores" aria-label="当前正文与底色的对比度"></output>
+            <button type="button" id="leading" title="切换正文行高">行高 1.84</button>
+          </div>
         </div>
-        <figcaption class="plate-info"><span class="press">OKLCH / 01 — 11</span><output id="notice">点色阶复制 HEX</output></figcaption>
-      </figure>
+      </div>
+      <div class="line note">
+        <p id="readerHint">点正文换成你的文字，点行高比较疏密。对比度按正文和底色计算。</p>
+        <a href="tools/cjk-type/">打开中文排版工具 →</a>
+      </div>
     </section>
 
-    <section class="collection">
-      <div class="collection-title"><h2>设计工具</h2></div>
+    <section class="chapter" aria-labelledby="toolsTitle">
+      <div class="line">
+        <h2 id="toolsTitle">设计工具</h2>
+        <a class="more" href="https://github.com/Azi-Labs/Az-design-tools/tree/main/skill/az-design-color">命令行配色 ↗</a>
+      </div>
       <div class="instruments">
-        <a id="palette" href="tools/contrast/">
-          <div aria-hidden="true" class="sample fan"><i></i></div>
-          <b>配色工作台</b><p>检查对比度，导出主题变量</p>
+        <a class="tool" id="palette" href="tools/contrast/">
+          <i aria-hidden="true" class="swatches"></i>
+          <b>配色工作台</b><p>同时检查浅色和深色主题的对比度，导出 CSS 变量、Tailwind 或设计令牌。</p>
         </a>
-        <a href="tools/brands/">
-          <div aria-hidden="true" class="sample tiles"><i style="--tone:#016c73"></i><i style="--tone:#2463e8"></i><i style="--tone:#894fc3"></i><i style="--tone:#de4568"></i><i style="--tone:#ea742b"></i><i style="--tone:#839334"></i></div>
-          <b>品牌色板</b><p>找品牌原色，提取配色灵感</p>
+        <a class="tool" href="tools/brands/">
+          <i aria-hidden="true" class="tiles"><span></span><span></span><span></span><span></span></i>
+          <b>品牌色板</b><p>核对八套设计系统的源码色值，选中一个就能带到配色台里接着调。</p>
         </a>
-        <a href="tools/cjk-type/">
-          <div aria-hidden="true" class="sample glyphs">字<small>Aa</small></div>
-          <b>中文排版体检</b><p>用真实段落试字号和行距</p>
+        <a class="tool" href="tools/cjk-type/">
+          <i aria-hidden="true" class="glyph">字</i>
+          <b>中文排版体检</b><p>用一段中文检查行宽、行距、字体顺序和标点，试读调整后的效果。</p>
         </a>
-        <a href="tools/surface/">
-          <div aria-hidden="true" class="sample finish"><i></i></div>
-          <b>质感</b><p>测渐变、阴影与透明度</p>
+        <a class="tool" href="tools/surface/">
+          <i aria-hidden="true" class="glass"></i>
+          <b>质感</b><p>在七个专题里试渐变、毛玻璃和阴影，也可以贴入 CSS 检查设计令牌。</p>
         </a>
       </div>
       <details class="proof">
-        <summary>看看四个工具能测出什么</summary>
+        <summary>看四组实测例子</summary>
         <div>
           <section>
             <h3>文字和底色</h3>
-            <p>同一套界面，弱化文字在白底上最难读。</p>
+            <p>以这组固定色值为例，弱化文字在白底上最难读。</p>
             <p><b>正文 · 浅色</b> #1c3133 配白底 · 13.67:1 / Lc 100</p>
             <p><b>正文 · 深色</b> #e7f1f2 配 #101116 · 16.40:1 / Lc 97</p>
             <p><b>弱化文字 · 浅色</b> #73a9ae 配白底 · 2.62:1 / Lc 51</p>
@@ -247,7 +474,7 @@
           <section>
             <h3>品牌色上放白字</h3>
             <p>TDesign 为 6.54:1，Ant Design 为 4.10:1，Element Plus 为 2.78:1。</p>
-            <p>按色板推荐的黑白前景测算，八套里有五套无法同时达到 4.5:1 和 |Lc| 75 的正文标准。</p>
+            <p>按色板推荐的黑白前景测算，八套里有五套无法同时达到 WCAG 的 4.5:1 和 APCA 建议的 |Lc| 75。</p>
           </section>
           <section>
             <h3>为什么中文行距看起来更紧</h3>
@@ -263,10 +490,20 @@
       </details>
     </section>
 
-    <section class="collection">
-      <div class="collection-title"><h2>专栏</h2><a href="posts/">全部文章 →</a></div>
-      <a class="read-link" href="posts/wcag-dark-mode/"><span>深色模式</span><b>为什么 WCAG 的对比度公式在深色模式下不准</b></a>
-      <a class="read-link" href="posts/cjk-contrast/"><span>中文排版</span><b>汉字比拉丁字母更需要对比度</b></a>
+    <section class="chapter notebook" aria-label="专栏与开发计划">
+      <div>
+        <h2>专栏</h2>
+        <a class="read-link" href="posts/wcag-dark-mode/"><span><small>深色模式</small>为什么 WCAG 的对比度公式在深色模式下不准</span></a>
+        <a class="read-link" href="posts/cjk-contrast/"><span><small>中文排版</small>汉字比拉丁字母更需要对比度</span></a>
+        <a class="more" href="posts/">全部文章 →</a>
+      </div>
+      <div class="next">
+        <h2>后续计划</h2>
+        <p><b>版式</b>试排网格、分屏和文档三栏，按侧栏宽度、正文字数和间距算出换栏时机。</p>
+        <p><b>质感导出</b>让渐变、阴影等专题也能用配色台的格式导出，并接入命令行。</p>
+        <p><b>中文排版专栏</b>用一页方块字，试试怎样靠字号、字重和留白分出层次。</p>
+        <a class="more" href="https://github.com/Azi-Labs/Az-design-tools#接下来">查看开发计划 ↗</a>
+      </div>
     </section>
   </main>
 
@@ -277,11 +514,12 @@
           <img class="logo-mark" src="assets/azi36.svg?v=1" width="26" height="26" alt="">
           <span class="wordmark">Azi<b>36</b></span>
         </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+        <p class="footer-tag">Az-design · 配色、中文排版与质感</p>
       </div>
       <div class="footer-cols">
         <div class="footer-col">
           <a href="tools/contrast/">配色工作台</a>
+          <a href="tools/brands/">品牌色板</a>
           <a href="tools/cjk-type/">中文排版体检</a>
           <a href="tools/surface/">质感</a>
           <a href="posts/">专栏</a>
@@ -289,27 +527,65 @@
         <div class="footer-col">
           <a href="https://azi36.com">Azi36 主站</a>
           <a href="https://im.azi36.com" target="_blank" rel="noopener">Az-im 图像工具</a>
-          <a href="https://term.azi36.com" target="_blank" rel="noopener">Az-term 终端工具</a>
+          <a href="https://term.azi36.com" target="_blank" rel="noopener">AzTerm 终端</a>
         </div>
       </div>
     </div>
     <div class="container footer-meta">
-      <span>© 2026 Azi36 · MIT · No Rights Reserved.</span>
+      <span>© 2026 Azi36 · MIT</span>
       <a class="meta-top" href="#">回到顶部 ↑</a>
     </div>
   </footer>
 
   <script src="tools/contrast/color.js?v=3"></script>
+  <script src="tools/contrast/palette.js?v=3"></script>
   <script>
     (() => {
-      const C = window.AzColor;
+      const C = window.AzColor, P = window.AzPalette;
+      const main = document.querySelector('main');
       const get = id => document.getElementById(id);
       const picker = get('seed'), field = get('hex'), carry = get('carry');
-      const samples = document.querySelectorAll('[data-seed]');
-      const tones = C.STEPS.map(({k: step}) => {
+      const fan = document.querySelector('.fan'), samples = [...fan.querySelectorAll('[data-seed]')];
+      const papers = document.querySelectorAll('[data-paper]');
+      const passage = get('passage'), leading = get('leading');
+      const theme = document.documentElement.dataset.theme;
+      const followsDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      let paperMode = (theme === 'dark' || (theme !== 'light' && followsDark)) ? 'dark' : 'light', palette;
+      samples.forEach((b, i) => {
+        b.style.setProperty('--tone', b.dataset.seed);
+        b.style.setProperty('--delay', i * 32 + 'ms');
+      });
+      fan.addEventListener('focusin', e => {
+        if (e.target.matches(':focus-visible')) fan.classList.add('engaged');
+      });
+      document.querySelectorAll('.tiles span').forEach((tile, i) => {
+        tile.style.setProperty('--tone', samples[i + 1].dataset.seed);
+      });
+
+      function showPaper(mode) {
+        paperMode = mode;
+        papers.forEach(b => b.setAttribute('aria-pressed', b.dataset.paper === mode));
+        const {bg, text, link} = palette.roles[mode];
+        const {ratio, lc} = palette.judge(text, bg, 'text', true);
+        const style = get('paper').style;
+        style.setProperty('--paper', bg);
+        style.setProperty('--body-text', text);
+        style.setProperty('--headline', link);
+        get('scores').textContent = 'WCAG ' + ratio.toFixed(2) + ':1 · APCA Lc ' + Math.round(lc);
+      }
+
+      papers.forEach(b => b.addEventListener('click', () => showPaper(b.dataset.paper)));
+      leading.addEventListener('click', () => {
+        const value = passage.style.lineHeight === '1.5' ? '1.84' : '1.5';
+        passage.style.lineHeight = value;
+        leading.textContent = '行高 ' + value;
+      });
+
+      const tones = C.STEPS.map(({k: step}, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = step;
+        b.style.setProperty('--delay', i * 18 + 'ms');
         b.addEventListener('click', async () => {
           const hex = b.dataset.hex;
           try {
@@ -327,15 +603,27 @@
       function paint(rgb, editing = false) {
         const color = C.toHex(rgb);
         picker.value = color;
-        picker.style.setProperty('--seed', color);
         field.removeAttribute('aria-invalid');
         get('inkError').hidden = true;
         get('notice').textContent = '点色阶复制 HEX';
         if (!editing) field.value = color.toUpperCase();
         carry.href = get('palette').href = 'tools/contrast/?c=' + color.slice(1);
-        samples.forEach(b => b.setAttribute('aria-pressed', b.dataset.seed === color));
-        C.makeScale(rgb).forEach(({step, hex, rgb, isAnchor}, i) => {
-          document.querySelector('main').style.setProperty('--t' + step, hex);
+        const selected = samples.find(b => b.dataset.seed === color);
+        samples.forEach(b => b.setAttribute('aria-pressed', b === selected));
+        get('needle').style.opacity = selected ? 1 : 0;
+        if (selected) get('needle').style.transform = 'rotate(' + selected.style.getPropertyValue('--angle') + ')';
+        get('formula').textContent = C.formatColor(rgb, 'oklch');
+        // 与工作台共用明暗主题的选色策略，避免把原色直接用于标题或按钮。
+        palette = P.build(rgb);
+        for (const theme of ['light', 'dark']) {
+          const {link, brand, brandText} = palette.roles[theme];
+          main.style.setProperty('--' + theme + '-link', link);
+          main.style.setProperty('--' + theme + '-brand-fill', brand);
+          main.style.setProperty('--' + theme + '-brandText', brandText);
+        }
+        showPaper(paperMode);
+        palette.brand.forEach(({step, hex, rgb, isAnchor}, i) => {
+          main.style.setProperty('--t' + step, hex);
           const b = tones[i];
           b.style.setProperty('--tone', hex);
           b.style.setProperty('--on', C.wcagRatio(rgb, [0,0,0]) > C.wcagRatio(rgb, [255,255,255]) ? 'black' : 'white');
@@ -356,7 +644,10 @@
         return !!rgb;
       }
       picker.addEventListener('input', () => paint(C.parseHex(picker.value)));
-      samples.forEach(b => b.addEventListener('click', () => paint(C.parseHex(b.dataset.seed))));
+      samples.forEach(b => b.addEventListener('click', () => {
+        fan.classList.add('engaged');
+        paint(C.parseHex(b.dataset.seed));
+      }));
       field.addEventListener('input', () => {
         const rgb = C.parseHex(field.value);
         if (rgb) paint(rgb, true);
@@ -366,9 +657,9 @@
         if (e.key === 'Escape') paint(C.parseHex(picker.value));
         if (e.key === 'Enter' && validate()) carry.click();
       });
-      carry.addEventListener('click', e => {
+      [carry, get('palette')].forEach(link => link.addEventListener('click', e => {
         if (!validate()) { e.preventDefault(); field.focus(); }
-      });
+      }));
       paint(C.parseHex(new URLSearchParams(location.search).get('c')) || C.parseHex(picker.value));
     })();
   </script>

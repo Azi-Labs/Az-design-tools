@@ -290,13 +290,47 @@ console.log('\n首页试色与工作台交接');
   const source = fs.readFileSync(path.join(DIR, '..', '..', 'index.html'), 'utf8');
   const home = new JSDOM(source, { runScripts: 'outside-only', url: 'https://design.azi36.com/?c=f08' });
   const view = home.window, page = view.document;
-  view.eval(fs.readFileSync(path.join(DIR, 'color.js'), 'utf8'));
-  const script = page.querySelector('script[src*="contrast/color.js"]').nextElementSibling;
+  const engines = [...page.querySelectorAll('script[src^="tools/contrast/"]')];
+  for (const engine of engines) {
+    view.eval(fs.readFileSync(path.join(DIR, path.basename(engine.src.split('?')[0])), 'utf8'));
+  }
+  const script = engines.at(-1).nextElementSibling;
   view.eval(script.textContent);
   const field = page.getElementById('hex');
   const buttons = [...page.querySelectorAll('#tones button')];
   ok('短主色可直接分享', field.value === '#FF0088');
+  ok('自定义主色只显示换算值，不误标扇面', page.getElementById('needle').style.opacity === '0' &&
+    page.getElementById('formula').textContent === view.AzColor.formatColor([255, 0, 136], 'oklch'));
   ok('每一档显示真实编号', buttons.map(b => b.textContent).join() === view.AzColor.STEPS.map(s => s.k).join());
+  const paper = page.getElementById('paper'), passage = page.getElementById('passage');
+  const checkPaper = (mode, seed) => {
+    const {roles} = view.AzPalette.build(view.AzColor.parseHex(seed));
+    const {bg, text, link} = roles[mode];
+    const fgRgb = view.AzColor.parseHex(text), bgRgb = view.AzColor.parseHex(bg);
+    const ratio = view.AzColor.wcagRatio(fgRgb, bgRgb).toFixed(2);
+    const lc = Math.round(view.AzColor.apcaLc(fgRgb, bgRgb));
+    return paper.style.getPropertyValue('--paper') === bg &&
+      paper.style.getPropertyValue('--body-text') === text &&
+      paper.style.getPropertyValue('--headline') === link &&
+      page.getElementById('scores').textContent === 'WCAG ' + ratio + ':1 · APCA Lc ' + lc &&
+      page.querySelector('[data-paper][aria-pressed="true"]').dataset.paper === mode;
+  };
+  ok('浅底试读沿用工作台正文色，两个对比度读数都跟引擎一致', checkPaper('light', '#f08'));
+  passage.value = '试一下自己的字。';
+  page.querySelector('[data-paper="dark"]').click();
+  ok('换深底后重新计算，保留 APCA 明暗方向', checkPaper('dark', '#f08'));
+  page.getElementById('leading').click();
+  ok('可改用 1.5 行高', passage.style.lineHeight === '1.5');
+  page.getElementById('leading').click();
+  ok('可回到 1.84 行高', passage.style.lineHeight === '1.84');
+  for (const swatch of page.querySelectorAll('[data-seed]')) {
+    swatch.click();
+    ok('色卡 ' + swatch.dataset.seed + ' 可联动试读', checkPaper('dark', swatch.dataset.seed) &&
+      field.value.toLowerCase() === swatch.dataset.seed && swatch.getAttribute('aria-pressed') === 'true' &&
+      page.getElementById('needle').style.transform === 'rotate(' + swatch.style.getPropertyValue('--angle') + ')' &&
+      page.querySelectorAll('[data-seed][aria-pressed="true"]').length === 1);
+  }
+  ok('切换主题、主色和行高不重置试读文字', passage.value === '试一下自己的字。');
   field.value = 'xyz';
   field.dispatchEvent(new view.Event('blur'));
   ok('非法主色有提醒', !page.getElementById('inkError').hidden);
