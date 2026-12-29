@@ -249,6 +249,10 @@
       .leaf:hover:not(:active) { --lift: -4.1cqw; }
       .leaf:hover::after { background-position: -40% 0, 0 0; }
     }
+    /* 触屏上用合成层的明暗变化保留反光，避开六张色卡同时重绘渐变。 */
+    @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+      .fan:not(.engaged) .leaf::after { animation-name: glimmer; }
+    }
     @media (pointer: coarse) {
       .ink-field input[type="text"] { height: 100%; }
       .leaf { height: 24cqw; -webkit-tap-highlight-color: transparent; }
@@ -258,6 +262,7 @@
     }
     @keyframes unfold { from { transform: rotate(18deg) translateY(0); } }
     @keyframes gloss { to { background-position: -40% 0, 0 0; } }
+    @keyframes glimmer { 0%, 100% { opacity: 1; } 50% { opacity: .38; } }
     @keyframes ink-in { from { opacity: 0; } }
     @keyframes mark { from { clip-path: inset(0 46%); } to { clip-path: inset(0); } }
     @keyframes tide {
