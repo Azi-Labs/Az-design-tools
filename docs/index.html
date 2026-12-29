@@ -249,6 +249,13 @@
       .leaf:hover:not(:active) { --lift: -4.1cqw; }
       .leaf:hover::after { background-position: -40% 0, 0 0; }
     }
+    @media (pointer: coarse) {
+      .ink-field input[type="text"] { height: 100%; }
+      .leaf { height: 24cqw; -webkit-tap-highlight-color: transparent; }
+      .leaf span { top: 2.2cqw; font-size: 5cqw; }
+      .leaf:not(:last-of-type) span { left: 2.5cqw; }
+      .leaf small { font-size: 2.55cqw; }
+    }
     @keyframes unfold { from { transform: rotate(18deg) translateY(0); } }
     @keyframes gloss { to { background-position: -40% 0, 0 0; } }
     @keyframes ink-in { from { opacity: 0; } }
@@ -644,9 +651,17 @@
         return !!rgb;
       }
       picker.addEventListener('input', () => paint(C.parseHex(picker.value)));
-      samples.forEach(b => b.addEventListener('click', () => {
+      // 触屏浏览器可能把旋转卡片上的点击吸附到邻卡。按落指时的可见卡面选色，滑动页面不触发。
+      let touchedLeaf;
+      fan.addEventListener('pointerdown', e => {
+        touchedLeaf = e.pointerType === 'touch' ? document.elementFromPoint(e.clientX, e.clientY)?.closest('.leaf') : null;
+      });
+      fan.addEventListener('pointercancel', () => { touchedLeaf = null; });
+      samples.forEach(b => b.addEventListener('click', e => {
+        const leaf = e.detail && touchedLeaf ? touchedLeaf : b;
+        touchedLeaf = null;
         fan.classList.add('engaged');
-        paint(C.parseHex(b.dataset.seed));
+        paint(C.parseHex(leaf.dataset.seed));
       }));
       field.addEventListener('input', () => {
         const rgb = C.parseHex(field.value);
